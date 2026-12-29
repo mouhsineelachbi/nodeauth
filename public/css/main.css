@@ -59,16 +59,30 @@
 .btn-primary {
     --bs-btn-bg: var(--brand);
     --bs-btn-border-color: var(--brand);
+    --bs-btn-color: #ffffff;
     --bs-btn-hover-bg: var(--brand-dark);
     --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-hover-color: #ffffff;
     --bs-btn-active-bg: var(--brand-dark);
     --bs-btn-active-border-color: var(--brand-dark);
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-disabled-bg: var(--brand);
+    --bs-btn-disabled-border-color: var(--brand);
+    --bs-btn-disabled-color: #ffffff;
     border-radius: 10px;
     font-weight: 700;
 }
 
 .btn-light {
-    color: var(--ink);
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #ffffff;
+    --bs-btn-color: #1d2942;
+    --bs-btn-hover-bg: #e9edf5;
+    --bs-btn-hover-border-color: #e9edf5;
+    --bs-btn-hover-color: #1d2942;
+    --bs-btn-active-bg: #dde2ec;
+    --bs-btn-active-border-color: #dde2ec;
+    --bs-btn-active-color: #1d2942;
     border: 0;
     border-radius: 10px;
     font-weight: 700;
@@ -231,6 +245,30 @@
     display: inline-grid;
     place-items: center;
     border-radius: 50% !important;
+}
+
+.header-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    vertical-align: middle;
+}
+
+.book-cover,
+.book-cover-placeholder {
+    width: 42px;
+    height: 56px;
+    flex: 0 0 42px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.book-cover-placeholder {
+    display: inline-grid;
+    place-items: center;
+    color: #7777dc;
+    background: #ededff;
 }
 
 .password-section {
