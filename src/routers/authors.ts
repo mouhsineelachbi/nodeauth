@@ -3,6 +3,7 @@ import Authors from "../models/authors";
 import RateLimit from "express-rate-limit";
 import _ from "lodash";
 import { requireAuth } from "../middleware/auth";
+import BookTypes from "../models/bookTypes";
 
 const router = express.Router();
 
@@ -10,6 +11,32 @@ const authorsSearchLimiter = RateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs for the authors index
 });
+
+const defaultBookTypes = [
+  "Fiction",
+  "Non-fiction",
+  "Biography",
+  "Fantasy",
+  "Science Fiction",
+  "Mystery",
+  "Romance",
+  "History",
+  "Poetry",
+  "Other",
+];
+
+async function renderAuthorForm(req: Request, res: Response, author: Authors, errorMessage?: string) {
+  let bookTypes = defaultBookTypes;
+  try {
+    const configuredTypes = await BookTypes.find();
+    if (configuredTypes.length) {
+      bookTypes = configuredTypes.map((bookType) => bookType.name);
+    }
+  } catch {
+    // Keep the built-in choices available if the database is temporarily unavailable.
+  }
+  return res.render("authors/new", { author, bookTypes, errorMessage });
+}
 
 router.use(requireAuth);
 
@@ -33,18 +60,15 @@ router.get("/", authorsSearchLimiter, async (req: Request, res: Response) => {
 });
 
 // New Author Route
-router.get("/new", (req: Request, res: Response) => {
-  res.render("authors/new", { author: new Authors() });
-});
+router.get("/new", (req: Request, res: Response) =>
+  renderAuthorForm(req, res, new Authors())
+);
 
 router.post("/", async (req: Request, res: Response) => {
   const name = String(req.body.name || "").trim();
   if (!name) {
     const author = new Authors({ name, ownerId: (req.session as any).userId });
-    return res.render("authors/new", {
-      author,
-      errorMessage: "Error creating Author",
-    });
+    return renderAuthorForm(req, res, author, "Error creating Author");
   }
   const bookNames = Array.isArray(req.body.bookName)
     ? req.body.bookName
@@ -79,10 +103,7 @@ router.post("/", async (req: Request, res: Response) => {
     !book.name || !/^\d+$/.test(book.number) || Number(book.number) < 1
   );
   if (invalidBook) {
-    return res.render("authors/new", {
-      author,
-      errorMessage: "Every book must have both a name and a number",
-    });
+    return renderAuthorForm(req, res, author, "Every book must have both a name and a number");
   }
   try {
     const escapedName = _.escapeRegExp(name);
@@ -91,19 +112,13 @@ router.post("/", async (req: Request, res: Response) => {
       name: new RegExp(`^${escapedName}$`, "i"),
     });
     if (existing) {
-      return res.render("authors/new", {
-        author,
-        errorMessage: "You already have an author with this name",
-      });
+      return renderAuthorForm(req, res, author, "You already have an author with this name");
     }
     const newAuthor = await author.save();
     void newAuthor;
     res.redirect("/authors");
   } catch {
-    res.render("authors/new", {
-      author: author,
-      errorMessage: "Error creating Author",
-    });
+    return renderAuthorForm(req, res, author, "Error creating Author");
   }
 });
 

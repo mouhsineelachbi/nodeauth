@@ -15,6 +15,11 @@
                     </button>
                 </li>
                 <% if (locals.currentUser) { %>
+                    <% if (locals.isAdmin) { %>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin"><i class="bi bi-shield-lock me-1"></i>Administration</a>
+                    </li>
+                    <% } %>
                     <li class="nav-item">
                         <a class="nav-link" href="/authors"><i class="bi bi-people me-1"></i>Authors</a>
                     </li>

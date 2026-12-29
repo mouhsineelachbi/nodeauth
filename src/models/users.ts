@@ -32,9 +32,21 @@ export default class Users {
       const user = await repository.findOne({ where: mongoWhere });
       return user ? new Users(user) : null;
     }
+
     const repository = dataSource.getRepository("User");
     const user = await repository.findOne({ where: searchOptions });
     return user ? new Users(user) : null;
+  }
+
+  static async find(searchOptions: any = {}) {
+    if (dataSource.options.type === "mongodb") {
+      const repository = dataSource.getMongoRepository("User");
+      const users = await repository.find({ where: searchOptions });
+      return users.map((user: any) => new Users(user));
+    }
+    const repository = dataSource.getRepository("User");
+    const users = await repository.find({ where: searchOptions });
+    return users.map((user: any) => new Users(user));
   }
 
   static async create(data: any = {}) {

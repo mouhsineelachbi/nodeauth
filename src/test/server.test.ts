@@ -82,3 +82,11 @@ test("profile page requires authentication", async () => {
     assert.equal(response.headers.get("location"), "/login");
   });
 });
+
+test("administration page requires an admin session", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/admin`, { redirect: "manual" });
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), "/login");
+  });
+});
