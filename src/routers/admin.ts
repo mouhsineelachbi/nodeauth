@@ -9,6 +9,11 @@ const router = express.Router();
 
 router.use(requireAdmin);
 
+export function isAdministratorEmail(email: string) {
+  const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  return Boolean(adminEmail && String(email || "").trim().toLowerCase() === adminEmail);
+}
+
 router.get("/", async (req: Request, res: Response) => {
   if (!req.headers.accept?.includes("application/json")) {
     return res.sendFile(path.join(process.cwd(), "client", "dist", "client", "browser", "index.html"));
@@ -59,6 +64,9 @@ router.post("/book-types", async (req: Request, res: Response) => {
 router.post("/users/:id/block", async (req: Request, res: Response) => {
   const user = await Users.findOne({ id: req.params.id });
   if (user) {
+    if (isAdministratorEmail(user.email)) {
+      return res.status(403).json({ error: "Administrator accounts cannot be blocked." });
+    }
     user.blocked = true;
     await user.save();
   }

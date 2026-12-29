@@ -251,7 +251,16 @@ router.get('/api/admin', async (req: Request, res: Response)=>{
                 bookIndex,
             }))
         );
-        res.json({ users, authors, books, bookTypes });
+        const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+        res.json({
+            users: users.map((user) => ({
+                ...user,
+                isAdmin: Boolean(adminEmail && user.email.toLowerCase() === adminEmail),
+            })),
+            authors,
+            books,
+            bookTypes,
+        });
     } catch {
         res.status(500).json({ error: "Unable to load administration data." });
     }
