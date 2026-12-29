@@ -4,6 +4,11 @@ import Users from "../models/users";
 
 const router = express.Router();
 
+function isAdminUser(user: { email?: string } | null | undefined) {
+    const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    return Boolean(adminEmail && String(user?.email || "").trim().toLowerCase() === adminEmail);
+}
+
 function getSupportedTimezones() {
     return [
         "UTC",
@@ -55,6 +60,7 @@ router.post('/login', async (req: Request, res: Response)=>{
 
         (req.session as any).userId = user.id;
         (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
+        (req.session as any).isAdmin = isAdminUser(user);
         req.session.save(() => res.redirect('/authors'));
     } catch {
         res.render('login', {
@@ -117,6 +123,7 @@ router.post('/signup', async (req: Request, res: Response)=>{
 
         (req.session as any).userId = user.id;
         (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
+        (req.session as any).isAdmin = isAdminUser(user);
         req.session.save(() => res.redirect('/authors'));
     } catch {
         res.render('signup', {
@@ -206,6 +213,7 @@ router.post('/profile', async (req: Request, res: Response)=>{
         user.timezone = timezone;
         await user.save();
         (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
+        (req.session as any).isAdmin = isAdminUser(user);
         req.session.save(() => res.render('profile', {
             profile: user,
             timezones: getSupportedTimezones(),

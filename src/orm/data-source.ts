@@ -82,9 +82,27 @@ const UserEntity = new EntitySchema({
   },
 });
 
+const BookTypeEntity = new EntitySchema({
+  name: "BookType",
+  tableName: "book_types",
+  columns: {
+    id: {
+      type: (isMongo ? "objectId" : "uuid") as any,
+      ...(isMongo ? { objectId: true } : {}),
+      generated: isMongo ? true : "uuid",
+      primary: true,
+    },
+    name: {
+      type: "varchar",
+      length: isMongo ? undefined : 100,
+      unique: true,
+    },
+  },
+});
+
 const options: any = {
   type: dbType,
-  entities: [AuthorEntity, UserEntity],
+  entities: [AuthorEntity, UserEntity, BookTypeEntity],
   synchronize: false,
 };
 
@@ -114,4 +132,4 @@ async function initializeDatabase() {
   return dataSource;
 }
 
-export { dataSource, initializeDatabase, AuthorEntity, UserEntity };
+export { dataSource, initializeDatabase, AuthorEntity, UserEntity, BookTypeEntity };
