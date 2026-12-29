@@ -24,15 +24,25 @@ app
 
   .use(bodyParser.urlencoded({ limit: "10mb", extended: false }));
 
-mongoose.connect(process.env.DATABASE_URL, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-});
-
-const db = mongoose.connection;
-
-db.on("error", (error) => console.error(error));
-db.once("open", () => console.log("Connected to database"));
-
 app.use("/", indexRouter);
-app.use("/authors", authorRouter).listen(process.env.PORT);
+app.use("/authors", authorRouter);
+
+function start() {
+  if (process.env.DATABASE_URL) {
+    mongoose.connect(process.env.DATABASE_URL);
+
+    const db = mongoose.connection;
+    db.on("error", (error) => console.error(error));
+    db.once("open", () => console.log("Connected to database"));
+  } else {
+    console.error("DATABASE_URL is not configured");
+  }
+
+  return app.listen(process.env.PORT || 3000);
+}
+
+if (require.main === module) {
+  start();
+}
+
+module.exports = { app, start };
