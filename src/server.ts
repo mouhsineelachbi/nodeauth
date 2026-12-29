@@ -31,6 +31,7 @@ app
 
   .use(express.static(path.join(process.cwd(), "public")))
 
+  .use(express.json({ limit: "10mb" }))
   .use(bodyParser.urlencoded({ limit: "10mb", extended: false }))
   .use(
     session({
