@@ -4,6 +4,7 @@ import RateLimit from "express-rate-limit";
 import _ from "lodash";
 import { requireAuth } from "../middleware/auth";
 import BookTypes from "../models/bookTypes";
+import path from "node:path";
 
 const router = express.Router();
 
@@ -47,6 +48,9 @@ router.use(requireAuth);
 
 // ALL Authors
 router.get("/", authorsSearchLimiter, async (req: Request, res: Response) => {
+  if (!req.headers.accept?.includes("application/json")) {
+    return res.sendFile(path.join(process.cwd(), "client", "dist", "client", "browser", "index.html"));
+  }
   let searchOptions: any = {};
   searchOptions.ownerId = (req.session as any).userId;
   if (typeof req.query.name === "string" && req.query.name !== "") {
@@ -55,18 +59,19 @@ router.get("/", authorsSearchLimiter, async (req: Request, res: Response) => {
   }
   try {
     const authors = await Authors.find(searchOptions);
-    res.render("authors/index", {
-      authors: authors,
-      searchOptions: req.query,
+    const bookTypes = await BookTypes.find().catch(() => []);
+    return res.json({
+      authors,
+      bookTypes: bookTypes.map((bookType) => bookType.name),
     });
   } catch {
-    res.redirect("/");
+    res.status(500).json({ error: "Unable to load authors." });
   }
 });
 
 // New Author Route
 router.get("/new", authorsSearchLimiter, (req: Request, res: Response) =>
-  renderAuthorForm(req, res, new Authors())
+  res.sendFile(path.join(process.cwd(), "client", "dist", "client", "browser", "index.html"))
 );
 
 router.post("/", authorsCreateLimiter, async (req: Request, res: Response) => {

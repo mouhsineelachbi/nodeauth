@@ -3,12 +3,16 @@ import Authors from "../models/authors";
 import BookTypes from "../models/bookTypes";
 import Users from "../models/users";
 import { requireAdmin } from "../middleware/auth";
+import path from "node:path";
 
 const router = express.Router();
 
 router.use(requireAdmin);
 
 router.get("/", async (req: Request, res: Response) => {
+  if (!req.headers.accept?.includes("application/json")) {
+    return res.sendFile(path.join(process.cwd(), "client", "dist", "client", "browser", "index.html"));
+  }
   try {
     const [users, authors, bookTypes] = await Promise.all([
       Users.find(),

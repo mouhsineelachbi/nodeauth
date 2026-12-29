@@ -255,6 +255,10 @@
     vertical-align: middle;
 }
 
+.admin-users-table {
+    min-width: 720px;
+}
+
 .book-cover,
 .book-cover-placeholder {
     width: 42px;

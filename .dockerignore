@@ -4,3 +4,5 @@ npm-debug.log
 .gitignore
 .env
 test
+client/node_modules
+client/dist

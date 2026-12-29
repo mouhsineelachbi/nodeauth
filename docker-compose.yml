@@ -24,10 +24,6 @@ services:
       watch:
         - path: ./src
           action: rebuild
-        - path: ./views
-          action: rebuild
-        - path: ./public
-          action: rebuild
         - path: ./Dockerfile
           action: rebuild
         - path: ./package.json
@@ -40,11 +36,37 @@ services:
       DB_TYPE: mongodb
       DATABASE_URL: mongodb://mongodb:27017/nodeauth
       ADMIN_EMAIL: ${ADMIN_EMAIL:-mouhsineelachbi@gmail.com}
+      COOKIE_SECURE: "false"
     ports:
       - "3000:3000"
     depends_on:
       mongodb:
         condition: service_healthy
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    develop:
+      watch:
+        - path: ./client/src
+          action: rebuild
+        - path: ./client/angular.json
+          action: rebuild
+        - path: ./client/package.json
+          action: rebuild
+        - path: ./client/package-lock.json
+          action: rebuild
+        - path: ./client/Dockerfile
+          action: rebuild
+        - path: ./client/nginx.conf
+          action: rebuild
+    ports:
+      - "4200:80"
+    depends_on:
+      app:
+        condition: service_started
 
 volumes:
   mongodb-data:

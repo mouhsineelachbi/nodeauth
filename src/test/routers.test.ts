@@ -46,7 +46,9 @@ test("authors index lists all authors when no name is supplied", async () => {
   Authors.find = async () => [{ name: "Ada Lovelace" }];
 
   try {
-    const { response, html } = await request(createApp(), "/authors");
+    const { response, html } = await request(createApp(), "/authors", {
+      headers: { accept: "application/json" },
+    });
     assert.ok(response.status === 200);
     assert.ok(html.includes("Ada Lovelace"));
   } finally {
@@ -65,7 +67,8 @@ test("authors index escapes search input and renders matches", async () => {
   try {
     const { response, html } = await request(
       createApp(),
-      "/authors?name=A.*"
+      "/authors?name=A.*",
+      { headers: { accept: "application/json" } }
     );
     assert.ok(response.status === 200);
     assert.ok(/A\\.\\*/.test(searchOptions.name.source));
@@ -75,7 +78,7 @@ test("authors index escapes search input and renders matches", async () => {
   }
 });
 
-test("authors index redirects home when loading authors fails", async () => {
+test("authors index returns an error when loading authors fails", async () => {
   const originalFind = Authors.find;
   Authors.find = async () => {
     throw new Error("database unavailable");
@@ -83,10 +86,10 @@ test("authors index redirects home when loading authors fails", async () => {
 
   try {
     const { response } = await request(createApp(), "/authors", {
+      headers: { accept: "application/json" },
       redirect: "manual",
     });
-    assert.ok(response.status === 302);
-    assert.ok(response.headers.get("location") === "/");
+    assert.ok(response.status === 500);
   } finally {
     Authors.find = originalFind;
   }

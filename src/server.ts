@@ -46,7 +46,7 @@ app
       cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
+        secure: process.env.COOKIE_SECURE === "true",
       },
     })
   )
@@ -73,6 +73,16 @@ app
 app.use("/", indexRouter);
 app.use("/authors", authorRouter);
 app.use("/admin", adminRouter);
+
+const clientDist = path.join(process.cwd(), "client", "dist", "client", "browser");
+app.use(express.static(clientDist));
+
+app.get("*", (req: Request, res: Response) => {
+  if (req.path.startsWith("/api/")) {
+    return res.status(404).json({ error: "API endpoint not found" });
+  }
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 
 export function start() {
   if (process.env.DATABASE_URL) {
