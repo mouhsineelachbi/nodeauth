@@ -12,7 +12,7 @@ const authorsSearchLimiter = RateLimit({
 // ALL Authors
 router.get("/", authorsSearchLimiter, async (req, res) => {
   let searchOptions = {};
-  if (req.query.name !== null && req.query.name !== "") {
+  if (typeof req.query.name === "string" && req.query.name !== "") {
     const safeName = _.escapeRegExp(req.query.name);
     searchOptions.name = new RegExp(safeName, "i");
   }
@@ -38,8 +38,8 @@ router.post("/", async (req, res) => {
   });
   try {
     const newAuthor = await author.save();
-    //res.redirect('author/${newAuthor.id}')
-    res.redirect("authors");
+    void newAuthor;
+    res.redirect("/authors");
   } catch {
     res.render("authors/new", {
       author: author,
