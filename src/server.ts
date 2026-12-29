@@ -46,10 +46,22 @@ app
     })
   )
   .use((req: Request, res: Response, next: NextFunction) => {
-    res.locals.currentUser = req.session && (req.session as any).user
+    const sessionUser = req.session && (req.session as any).user
       ? (req.session as any).user
       : null;
-    res.locals.isAdmin = Boolean(req.session && (req.session as any).isAdmin);
+    const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const isAdmin = Boolean(
+      (req.session as any).isAdmin ||
+      (
+        adminEmail &&
+        String(sessionUser?.email || "").trim().toLowerCase() === adminEmail
+      )
+    );
+    if (req.session && isAdmin) {
+      (req.session as any).isAdmin = true;
+    }
+    res.locals.currentUser = sessionUser;
+    res.locals.isAdmin = isAdmin;
     next();
   });
 
