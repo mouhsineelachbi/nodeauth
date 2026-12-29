@@ -16,15 +16,18 @@ router.get("/", async (req: Request, res: Response) => {
       BookTypes.find(),
     ]);
     const books = authors.flatMap((author) =>
-      (author.books || []).map((book) => ({
+      (author.books || []).map((book, bookIndex) => ({
         ...book,
         authorName: author.name,
+        authorId: String(author.id),
+        bookIndex,
       }))
     );
-    res.render("admin/index", { users, books, bookTypes });
+    res.render("admin/index", { users, authors, books, bookTypes });
   } catch {
     res.render("admin/index", {
       users: [],
+      authors: [],
       books: [],
       bookTypes: [],
       errorMessage: "Unable to load administration data.",
@@ -45,6 +48,89 @@ router.post("/book-types", async (req: Request, res: Response) => {
     }
   } catch {
     return res.redirect("/admin");
+  }
+  res.redirect("/admin");
+});
+
+router.post("/users/:id/block", async (req: Request, res: Response) => {
+  const user = await Users.findOne({ id: req.params.id });
+  if (user) {
+    user.blocked = true;
+    await user.save();
+  }
+  res.redirect("/admin");
+});
+
+router.post("/users/:id/unblock", async (req: Request, res: Response) => {
+  const user = await Users.findOne({ id: req.params.id });
+  if (user) {
+    user.blocked = false;
+    await user.save();
+  }
+  res.redirect("/admin");
+});
+
+router.post("/book-types/:id", async (req: Request, res: Response) => {
+  const name = String(req.body.name || "").trim();
+  if (!name) return res.redirect("/admin");
+  const bookType = await BookTypes.findOne({ id: req.params.id });
+  if (bookType) {
+    bookType.name = name;
+    await bookType.save();
+  }
+  res.redirect("/admin");
+});
+
+router.post("/book-types/:id/delete", async (req: Request, res: Response) => {
+  const bookType = await BookTypes.findOne({ id: req.params.id });
+  if (bookType) await bookType.remove();
+  res.redirect("/admin");
+});
+
+router.post("/authors/:id", async (req: Request, res: Response) => {
+  const name = String(req.body.name || "").trim();
+  const found = await Authors.findOne({ id: req.params.id });
+  if (name && found) {
+    const author = new Authors(found);
+    author.name = name;
+    await author.save();
+  }
+  res.redirect("/admin");
+});
+
+router.post("/authors/:id/delete", async (req: Request, res: Response) => {
+  const found = await Authors.findOne({ id: req.params.id });
+  if (found) {
+    await new Authors(found).remove();
+  }
+  res.redirect("/admin");
+});
+
+router.post("/authors/:authorId/books/:bookIndex", async (req: Request, res: Response) => {
+  const found = await Authors.findOne({ id: req.params.authorId });
+  if (!found) return res.redirect("/admin");
+  const author = new Authors(found);
+  const index = Number(req.params.bookIndex);
+  if (!Number.isInteger(index) || !author.books[index]) return res.redirect("/admin");
+  author.books[index] = {
+    name: String(req.body.name || "").trim(),
+    number: String(req.body.number || "").trim(),
+    type: String(req.body.type || "").trim(),
+    publicationDate: String(req.body.publicationDate || "").trim(),
+    coverImageUrl: String(req.body.coverImageUrl || "").trim(),
+  };
+  if (author.books[index].name) await author.save();
+  res.redirect("/admin");
+});
+
+router.post("/authors/:authorId/books/:bookIndex/delete", async (req: Request, res: Response) => {
+  const found = await Authors.findOne({ id: req.params.authorId });
+  if (!found) return res.redirect("/admin");
+  const author = new Authors(found);
+  const index = Number(req.params.bookIndex);
+  if (Number.isInteger(index) && author.books[index]) {
+    author.books.splice(index, 1);
+    await author.save();
   }
   res.redirect("/admin");
 });

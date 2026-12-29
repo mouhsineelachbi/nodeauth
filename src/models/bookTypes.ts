@@ -1,4 +1,5 @@
 import { dataSource } from "../orm/data-source";
+import { ObjectId } from "mongodb";
 
 export default class BookTypes {
   id: any;
@@ -23,7 +24,16 @@ export default class BookTypes {
     const repository = dataSource.options.type === "mongodb"
       ? dataSource.getMongoRepository(name)
       : dataSource.getRepository(name);
-    const item = await repository.findOne({ where: searchOptions });
+    const mongoWhere: any = { ...searchOptions };
+    if (
+      dataSource.options.type === "mongodb" &&
+      searchOptions.id &&
+      ObjectId.isValid(String(searchOptions.id))
+    ) {
+      mongoWhere._id = new ObjectId(String(searchOptions.id));
+      delete mongoWhere.id;
+    }
+    const item = await repository.findOne({ where: mongoWhere });
     return item ? new BookTypes(item) : null;
   }
 
@@ -38,5 +48,13 @@ export default class BookTypes {
     });
     this.id = saved.id;
     return this;
+  }
+
+  async remove() {
+    const name = "BookType";
+    const repository = dataSource.options.type === "mongodb"
+      ? dataSource.getMongoRepository(name)
+      : dataSource.getRepository(name);
+    await repository.delete(this.id);
   }
 }

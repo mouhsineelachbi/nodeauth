@@ -24,6 +24,14 @@ test("User model normalizes email", () => {
   assert.equal(user.name, "Test User");
 });
 
+test("User model defaults to active and accepts blocked state", () => {
+  const activeUser = new Users({ name: "Test User", email: "test@example.com" });
+  const blockedUser = new Users({ name: "Blocked User", email: "blocked@example.com", blocked: true });
+
+  assert.equal(activeUser.blocked, false);
+  assert.equal(blockedUser.blocked, true);
+});
+
 test("User model changes a valid password", async () => {
   const user = new Users({
     name: "Test User",
