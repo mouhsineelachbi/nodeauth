@@ -21,7 +21,7 @@ services:
       PORT: 3000
       DB_TYPE: mongodb
       DATABASE_URL: mongodb://mongodb:27017/nodeauth
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-mouhsineelachbi@gmail.com}
     ports:
       - "3000:3000"
     depends_on:
