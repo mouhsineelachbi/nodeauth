@@ -28,6 +28,8 @@ test("homepage renders the library page", async () => {
     assert.match(html, /My Library/);
     assert.match(html, /Welcome to My Library/);
     assert.doesNotMatch(html, /<i class="bi bi-people me-1"><\/i>Authors/);
+    assert.doesNotMatch(html, /Browse Authors/);
+    assert.doesNotMatch(html, /Add New/);
   });
 });
 
