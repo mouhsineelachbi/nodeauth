@@ -1,0 +1,21 @@
+<header class="navbar">
+  <a class="brand" routerLink="/">My Library</a>
+  <button class="menu-button" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle navigation">
+    Menu
+  </button>
+  <nav [class.open]="menuOpen()">
+    @if (session()?.authenticated) {
+      <a routerLink="/authors" (click)="menuOpen.set(false)">Authors</a>
+      @if (session()?.isAdmin) {
+        <a routerLink="/admin" (click)="menuOpen.set(false)">Administration</a>
+      }
+      <a routerLink="/profile" (click)="menuOpen.set(false)">Profile</a>
+      <button type="button" (click)="logout()">Sign out</button>
+    } @else {
+      <a routerLink="/login" (click)="menuOpen.set(false)">Sign in</a>
+    }
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

@@ -28,6 +28,12 @@ services:
           action: rebuild
         - path: ./public
           action: rebuild
+        - path: ./client/src
+          action: rebuild
+        - path: ./client/package.json
+          action: rebuild
+        - path: ./client/package-lock.json
+          action: rebuild
         - path: ./Dockerfile
           action: rebuild
         - path: ./package.json

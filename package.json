@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/server.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm --prefix client run build",
     "start": "node dist/server.js",
     "devStart": "tsx watch src/server.ts",
     "test": "tsx --test src/test/*.ts"
