@@ -37,11 +37,15 @@
                                     <% } %>
                                 </td>
                                 <td class="text-end text-nowrap">
+                                    <% if (user.email && user.email.toLowerCase() === String(process.env.ADMIN_EMAIL || "").trim().toLowerCase()) { %>
+                                    <span class="badge text-bg-secondary">Protected</span>
+                                    <% } else { %>
                                     <form action="/admin/users/<%= user.id %>/<%= user.blocked ? "unblock" : "block" %>" method="POST">
                                         <button class="btn btn-sm <%= user.blocked ? "btn-outline-success" : "btn-outline-danger" %>" type="submit">
                                             <%= user.blocked ? "Unblock" : "Block" %>
                                         </button>
                                     </form>
+                                    <% } %>
                                 </td>
                             </tr>
                             <% }) %>

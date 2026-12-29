@@ -109,6 +109,22 @@ router.post('/api/logout', (req: Request, res: Response)=>{
     req.session.destroy(() => res.json({ authenticated: false }));
 })
 
+router.delete('/api/account', async (req: Request, res: Response)=>{
+    if (!req.session || !(req.session as any).userId) {
+        return res.status(401).json({ error: "Authentication required." });
+    }
+    try {
+        const user = await Users.findOne({ id: (req.session as any).userId });
+        if (!user) {
+            return req.session.destroy(() => res.status(404).json({ error: "Account not found." }));
+        }
+        await user.remove();
+        req.session.destroy(() => res.json({ deleted: true }));
+    } catch {
+        res.status(500).json({ error: "Unable to delete account." });
+    }
+})
+
 router.get('/api/authors', async (req: Request, res: Response)=>{
     if (!req.session || !(req.session as any).userId) {
         return res.status(401).json({ error: "Authentication required." });
@@ -235,7 +251,16 @@ router.get('/api/admin', async (req: Request, res: Response)=>{
                 bookIndex,
             }))
         );
-        res.json({ users, authors, books, bookTypes });
+        const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+        res.json({
+            users: users.map((user) => ({
+                ...user,
+                isAdmin: Boolean(adminEmail && user.email.toLowerCase() === adminEmail),
+            })),
+            authors,
+            books,
+            bookTypes,
+        });
     } catch {
         res.status(500).json({ error: "Unable to load administration data." });
     }

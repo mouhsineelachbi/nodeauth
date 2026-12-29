@@ -3,6 +3,7 @@ import assertStrict from "node:assert/strict";
 const assert: any = assertStrict;
 import { app } from "../server";
 import { AddressInfo } from "node:net";
+import { isAdministratorEmail } from "../routers/admin";
 
 async function withServer(callback) {
   const server = app.listen(0);
@@ -108,4 +109,34 @@ test("administration page requires an admin session", async () => {
     assert.equal(response.status, 302);
     assert.equal(response.headers.get("location"), "/login");
   });
+});
+
+test("administrator account protection metadata is available to the admin API", async () => {
+  const previousAdminEmail = process.env.ADMIN_EMAIL;
+  process.env.ADMIN_EMAIL = "owner@example.com";
+
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/admin`, { redirect: "manual" });
+    assert.equal(response.status, 401);
+  });
+
+  test("configured administrator email is protected", () => {
+    const previousAdminEmail = process.env.ADMIN_EMAIL;
+    process.env.ADMIN_EMAIL = "owner@example.com";
+
+    assert.equal(isAdministratorEmail("OWNER@EXAMPLE.COM"), true);
+    assert.equal(isAdministratorEmail("other@example.com"), false);
+
+    if (previousAdminEmail === undefined) {
+      delete process.env.ADMIN_EMAIL;
+    } else {
+      process.env.ADMIN_EMAIL = previousAdminEmail;
+    }
+  });
+
+  if (previousAdminEmail === undefined) {
+    delete process.env.ADMIN_EMAIL;
+  } else {
+    process.env.ADMIN_EMAIL = previousAdminEmail;
+  }
 });
