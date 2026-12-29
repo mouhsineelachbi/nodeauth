@@ -16,7 +16,7 @@ router.get("/", async (req: Request, res: Response) => {
       BookTypes.find(),
     ]);
     const books = authors.flatMap((author) =>
-      author.books.map((book) => ({
+      (author.books || []).map((book) => ({
         ...book,
         authorName: author.name,
       }))
