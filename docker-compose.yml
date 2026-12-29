@@ -2,6 +2,10 @@ services:
   mongodb:
     image: mongo:8
     restart: unless-stopped
+    develop:
+      watch:
+        - path: ./docker-compose.yml
+          action: restart
     volumes:
       - mongodb-data:/data/db
     ports:
@@ -16,6 +20,20 @@ services:
     build:
       context: .
     restart: unless-stopped
+    develop:
+      watch:
+        - path: ./src
+          action: rebuild
+        - path: ./views
+          action: rebuild
+        - path: ./public
+          action: rebuild
+        - path: ./Dockerfile
+          action: rebuild
+        - path: ./package.json
+          action: rebuild
+        - path: ./package-lock.json
+          action: rebuild
     environment:
       NODE_ENV: production
       PORT: 3000
