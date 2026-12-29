@@ -2,7 +2,13 @@ import { dataSource } from "../orm/data-source";
 import { ILike } from "typeorm";
 import { ObjectId } from "mongodb";
 
-export interface Book { name: string; number: string }
+export interface Book {
+  name: string;
+  number: string;
+  type: string;
+  publicationDate: string;
+  coverImageUrl: string;
+}
 
 export default class Authors {
   id: any;
@@ -20,6 +26,9 @@ export default class Authors {
         .map((book) => ({
           name: String(book.name).trim(),
           number: String(book.number || "").trim(),
+          type: String(book.type || "").trim(),
+          publicationDate: String(book.publicationDate || "").trim(),
+          coverImageUrl: String(book.coverImageUrl || "").trim(),
         }))
       : [];
   }
@@ -32,9 +41,14 @@ export default class Authors {
         mongoQuery.name = searchOptions.name;
       }
       if (searchOptions.ownerId) {
-        mongoQuery.ownerId = ObjectId.isValid(String(searchOptions.ownerId))
-          ? new ObjectId(String(searchOptions.ownerId))
-          : searchOptions.ownerId;
+        const ownerId = String(searchOptions.ownerId);
+        if (ObjectId.isValid(ownerId)) {
+          mongoQuery.ownerId = {
+            $in: [new ObjectId(ownerId), ownerId],
+          };
+        } else {
+          mongoQuery.ownerId = ownerId;
+        }
       }
       return repository.find(mongoQuery);
     }
@@ -58,9 +72,14 @@ export default class Authors {
       const repository = dataSource.getMongoRepository("Author");
       const mongoWhere: any = { ...searchOptions };
       if (searchOptions.ownerId) {
-        mongoWhere.ownerId = ObjectId.isValid(String(searchOptions.ownerId))
-          ? new ObjectId(String(searchOptions.ownerId))
-          : searchOptions.ownerId;
+        const ownerId = String(searchOptions.ownerId);
+        if (ObjectId.isValid(ownerId)) {
+          mongoWhere.ownerId = {
+            $in: [new ObjectId(ownerId), ownerId],
+          };
+        } else {
+          mongoWhere.ownerId = ownerId;
+        }
       }
       return repository.findOne({ where: mongoWhere });
     }
@@ -75,10 +94,11 @@ export default class Authors {
   async save() {
     if (dataSource.options.type === "mongodb") {
       const repository = dataSource.getMongoRepository("Author");
+      const ownerId = String(this.ownerId || "");
       const saved = await repository.save({
         id: this.id,
         name: this.name,
-        ownerId: this.ownerId,
+        ownerId: ObjectId.isValid(ownerId) ? new ObjectId(ownerId) : ownerId,
         books: this.books,
       });
       this.id = saved.id;

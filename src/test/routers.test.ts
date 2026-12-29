@@ -99,7 +99,13 @@ test("posting a valid author redirects to the authors list", async () => {
   Authors.prototype.save = async function () {
     assert.ok(this.name === "Grace Hopper");
     assert.deepEqual(this.books, [
-      { name: "The Bug Hunter", number: "1" },
+      {
+        name: "The Bug Hunter",
+        number: "1",
+        type: "",
+        publicationDate: "",
+        coverImageUrl: "",
+      },
     ]);
     return this;
   };

@@ -39,16 +39,35 @@ router.get("/new", (req: Request, res: Response) => {
 
 router.post("/", async (req: Request, res: Response) => {
   const name = String(req.body.name || "").trim();
+  if (!name) {
+    const author = new Authors({ name, ownerId: (req.session as any).userId });
+    return res.render("authors/new", {
+      author,
+      errorMessage: "Error creating Author",
+    });
+  }
   const bookNames = Array.isArray(req.body.bookName)
     ? req.body.bookName
     : [req.body.bookName];
   const bookNumbers = Array.isArray(req.body.bookNumber)
     ? req.body.bookNumber
     : [req.body.bookNumber];
+  const bookTypes = Array.isArray(req.body.bookType)
+    ? req.body.bookType
+    : [req.body.bookType];
+  const publicationDates = Array.isArray(req.body.publicationDate)
+    ? req.body.publicationDate
+    : [req.body.publicationDate];
+  const coverImageUrls = Array.isArray(req.body.coverImageUrl)
+    ? req.body.coverImageUrl
+    : [req.body.coverImageUrl];
   const books = bookNames
     .map((bookName, index) => ({
       name: String(bookName || "").trim(),
       number: String(bookNumbers[index] || "").trim(),
+      type: String(bookTypes[index] || "").trim(),
+      publicationDate: String(publicationDates[index] || "").trim(),
+      coverImageUrl: String(coverImageUrls[index] || "").trim(),
     }))
     .filter((book) => book.name || book.number);
   const author = new Authors({
