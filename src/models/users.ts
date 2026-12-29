@@ -8,13 +8,17 @@ export default class Users {
   username: string;
   email: string;
   passwordHash: string;
+  avatarUrl: string;
+  timezone: string;
 
   constructor(data: any = {}) {
-    this.id = data.id;
+    this.id = data.id || data._id;
     this.name = String(data.name || "").trim();
     this.username = String(data.username || "").trim();
     this.email = String(data.email || "").trim().toLowerCase();
     this.passwordHash = data.passwordHash || "";
+    this.avatarUrl = String(data.avatarUrl || "").trim();
+    this.timezone = String(data.timezone || "UTC").trim() || "UTC";
   }
 
   static async findOne(searchOptions: any = {}) {
@@ -25,20 +29,23 @@ export default class Users {
         mongoWhere._id = new ObjectId(String(searchOptions.id));
         delete mongoWhere.id;
       }
-      return repository.findOne({ where: mongoWhere });
+      const user = await repository.findOne({ where: mongoWhere });
+      return user ? new Users(user) : null;
     }
     const repository = dataSource.getRepository("User");
-    return repository.findOne({ where: searchOptions });
+    const user = await repository.findOne({ where: searchOptions });
+    return user ? new Users(user) : null;
   }
 
   static async create(data: any = {}) {
     if (dataSource.options.type === "mongodb") {
-    const repository = dataSource.getMongoRepository("User");
-    const saved = await repository.save(new Users(data));
-    return saved;
+      const repository = dataSource.getMongoRepository("User");
+      const saved = await repository.save(new Users(data));
+      return new Users(saved);
     }
     const repository = dataSource.getRepository("User");
-    return repository.save(new Users(data));
+    const saved = await repository.save(new Users(data));
+    return new Users(saved);
   }
 
   async save() {
@@ -50,6 +57,8 @@ export default class Users {
         username: this.username,
         email: this.email,
         passwordHash: this.passwordHash,
+        avatarUrl: this.avatarUrl,
+        timezone: this.timezone,
       });
       this.id = saved.id;
       return this;
@@ -62,6 +71,8 @@ export default class Users {
       username: this.username,
       email: this.email,
       passwordHash: this.passwordHash,
+      avatarUrl: this.avatarUrl,
+      timezone: this.timezone,
     });
     this.id = saved.id;
     return this;

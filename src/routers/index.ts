@@ -4,6 +4,24 @@ import Users from "../models/users";
 
 const router = express.Router();
 
+function getSupportedTimezones() {
+    return [
+        "UTC",
+        "America/New_York",
+        "America/Chicago",
+        "America/Denver",
+        "America/Los_Angeles",
+        "Europe/London",
+        "Europe/Paris",
+        "Africa/Casablanca",
+        "Asia/Dubai",
+        "Asia/Kolkata",
+        "Asia/Singapore",
+        "Asia/Tokyo",
+        "Australia/Sydney",
+    ];
+}
+
 router.get('/', (req: Request, res: Response)=>{
     res.render('index');
 })
@@ -36,7 +54,7 @@ router.post('/login', async (req: Request, res: Response)=>{
         }
 
         (req.session as any).userId = user.id;
-        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email };
+        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
         req.session.save(() => res.redirect('/authors'));
     } catch {
         res.render('login', {
@@ -98,7 +116,7 @@ router.post('/signup', async (req: Request, res: Response)=>{
         });
 
         (req.session as any).userId = user.id;
-        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email };
+        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
         req.session.save(() => res.redirect('/authors'));
     } catch {
         res.render('signup', {
@@ -121,7 +139,7 @@ router.get('/profile', async (req: Request, res: Response)=>{
     try {
         const user = await Users.findOne({ id: (req.session as any).userId });
         if (!user) return res.redirect('/login');
-        res.render('profile', { profile: user });
+        res.render('profile', { profile: user, timezones: getSupportedTimezones() });
     } catch {
         res.redirect('/login');
     }
@@ -134,6 +152,8 @@ router.post('/profile', async (req: Request, res: Response)=>{
 
     const username = String(req.body.username || "").trim();
     const email = String(req.body.email || "").trim().toLowerCase();
+    const avatarUrl = String(req.body.avatarUrl || "").trim();
+    const timezone = String(req.body.timezone || "UTC").trim();
     const currentPassword = String(req.body.currentPassword || "");
     const newPassword = String(req.body.newPassword || "");
     const confirmPassword = String(req.body.confirmPassword || "");
@@ -145,6 +165,7 @@ router.post('/profile', async (req: Request, res: Response)=>{
         if (!username || !email) {
             return res.render('profile', {
                 profile: user,
+                timezones: getSupportedTimezones(),
                 errorMessage: "Username and email are required."
             });
         }
@@ -153,6 +174,7 @@ router.post('/profile', async (req: Request, res: Response)=>{
         if (usernameOwner && String(usernameOwner.id) !== String(user.id)) {
             return res.render('profile', {
                 profile: user,
+                timezones: getSupportedTimezones(),
                 errorMessage: "That username is already in use."
             });
         }
@@ -161,6 +183,7 @@ router.post('/profile', async (req: Request, res: Response)=>{
         if (emailOwner && String(emailOwner.id) !== String(user.id)) {
             return res.render('profile', {
                 profile: user,
+                timezones: getSupportedTimezones(),
                 errorMessage: "That email is already in use."
             });
         }
@@ -171,6 +194,7 @@ router.post('/profile', async (req: Request, res: Response)=>{
             } catch (error) {
                 return res.render('profile', {
                     profile: user,
+                    timezones: getSupportedTimezones(),
                     errorMessage: error instanceof Error ? error.message : "Unable to change your password."
                 });
             }
@@ -178,15 +202,19 @@ router.post('/profile', async (req: Request, res: Response)=>{
 
         user.username = username;
         user.email = email;
+        user.avatarUrl = avatarUrl;
+        user.timezone = timezone;
         await user.save();
-        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email };
+        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
         req.session.save(() => res.render('profile', {
             profile: user,
+            timezones: getSupportedTimezones(),
             successMessage: "Profile updated successfully."
         }));
     } catch {
         res.render('profile', {
             profile: (req.session as any).user,
+            timezones: getSupportedTimezones(),
             errorMessage: "Unable to update your profile right now."
         });
     }
