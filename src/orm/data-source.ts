@@ -79,6 +79,11 @@ const UserEntity = new EntitySchema({
       length: isMongo ? undefined : 64,
       nullable: true,
     },
+    blocked: {
+      type: "boolean",
+      nullable: false,
+      default: false,
+    },
   },
 });
 

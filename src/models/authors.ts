@@ -73,6 +73,10 @@ export default class Authors {
     if (dataSource.options.type === "mongodb") {
       const repository = dataSource.getMongoRepository("Author");
       const mongoWhere: any = { ...searchOptions };
+      if (searchOptions.id && ObjectId.isValid(String(searchOptions.id))) {
+        mongoWhere._id = new ObjectId(String(searchOptions.id));
+        delete mongoWhere.id;
+      }
       if (searchOptions.ownerId) {
         const ownerId = String(searchOptions.ownerId);
         if (ObjectId.isValid(ownerId)) {
@@ -107,6 +111,7 @@ export default class Authors {
       return this;
     }
 
+
     const repository = dataSource.getRepository("Author");
     const saved = await repository.save({
       id: this.id || undefined,
@@ -116,6 +121,16 @@ export default class Authors {
     });
     this.id = saved.id;
     return this;
+  }
+
+  async remove() {
+    if (dataSource.options.type === "mongodb") {
+      const repository: any = dataSource.getMongoRepository("Author");
+      await repository.delete(this.id);
+      return;
+    }
+    const repository: any = dataSource.getRepository("Author");
+    await repository.delete(this.id);
   }
 
   validateSync() {

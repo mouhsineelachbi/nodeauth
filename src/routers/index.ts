@@ -57,9 +57,15 @@ router.post('/login', async (req: Request, res: Response)=>{
                 email
             });
         }
+        if (user.blocked) {
+            return res.render('login', {
+                errorMessage: "This account has been blocked.",
+                email
+            });
+        }
 
         (req.session as any).userId = user.id;
-        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
+        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone, blocked: user.blocked };
         (req.session as any).isAdmin = isAdminUser(user);
         req.session.save(() => res.redirect('/authors'));
     } catch {
@@ -122,7 +128,7 @@ router.post('/signup', async (req: Request, res: Response)=>{
         });
 
         (req.session as any).userId = user.id;
-        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
+        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone, blocked: false };
         (req.session as any).isAdmin = isAdminUser(user);
         req.session.save(() => res.redirect('/authors'));
     } catch {
@@ -212,7 +218,7 @@ router.post('/profile', async (req: Request, res: Response)=>{
         user.avatarUrl = avatarUrl;
         user.timezone = timezone;
         await user.save();
-        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone };
+        (req.session as any).user = { id: user.id, name: user.name, username: user.username, email: user.email, avatarUrl: user.avatarUrl, timezone: user.timezone, blocked: user.blocked };
         (req.session as any).isAdmin = isAdminUser(user);
         req.session.save(() => res.render('profile', {
             profile: user,

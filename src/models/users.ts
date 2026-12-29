@@ -10,6 +10,7 @@ export default class Users {
   passwordHash: string;
   avatarUrl: string;
   timezone: string;
+  blocked: boolean;
 
   constructor(data: any = {}) {
     this.id = data.id || data._id;
@@ -19,6 +20,7 @@ export default class Users {
     this.passwordHash = data.passwordHash || "";
     this.avatarUrl = String(data.avatarUrl || "").trim();
     this.timezone = String(data.timezone || "UTC").trim() || "UTC";
+    this.blocked = Boolean(data.blocked);
   }
 
   static async findOne(searchOptions: any = {}) {
@@ -71,6 +73,7 @@ export default class Users {
         passwordHash: this.passwordHash,
         avatarUrl: this.avatarUrl,
         timezone: this.timezone,
+        blocked: this.blocked,
       });
       this.id = saved.id;
       return this;
@@ -85,9 +88,20 @@ export default class Users {
       passwordHash: this.passwordHash,
       avatarUrl: this.avatarUrl,
       timezone: this.timezone,
+      blocked: this.blocked,
     });
     this.id = saved.id;
     return this;
+  }
+
+  async remove() {
+    if (dataSource.options.type === "mongodb") {
+      const repository = dataSource.getMongoRepository("User");
+      await repository.delete(this.id);
+      return;
+    }
+    const repository = dataSource.getRepository("User");
+    await repository.delete(this.id);
   }
 
   async changePassword(currentPassword: string, newPassword: string, confirmPassword: string) {
