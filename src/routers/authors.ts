@@ -65,7 +65,7 @@ router.get("/", authorsSearchLimiter, async (req: Request, res: Response) => {
 });
 
 // New Author Route
-router.get("/new", (req: Request, res: Response) =>
+router.get("/new", authorsSearchLimiter, (req: Request, res: Response) =>
   renderAuthorForm(req, res, new Authors())
 );
 
