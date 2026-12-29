@@ -1,0 +1,73 @@
+import "reflect-metadata";
+import dotenv from "dotenv";
+import express, { NextFunction, Request, Response } from "express";
+import expressLayouts from "express-ejs-layouts";
+import bodyParser from "body-parser";
+const session = require("express-session") as (options: any) => express.RequestHandler;
+import { MongoStore } from "connect-mongo";
+import path from "node:path";
+import { initializeDatabase } from "./orm/data-source";
+import indexRouter from "./routers/index";
+import authorRouter from "./routers/authors";
+
+if (process.env.NODE_ENV !== "production") {
+  dotenv.config();
+}
+const app = express();
+
+app
+  .set("view engine", "ejs")
+
+  .set("views", path.join(process.cwd(), "views"))
+
+  .set("layout", "layouts/layout")
+
+  .use(expressLayouts)
+
+  .use(express.static(path.join(process.cwd(), "public")))
+
+  .use(bodyParser.urlencoded({ limit: "10mb", extended: false }))
+  .use(
+    session({
+      secret: process.env.SESSION_SECRET || "development-session-secret",
+      resave: false,
+      saveUninitialized: false,
+      store:
+        process.env.NODE_ENV === "production" &&
+        process.env.DB_TYPE === "mongodb" &&
+        process.env.DATABASE_URL
+          ? MongoStore.create({ mongoUrl: process.env.DATABASE_URL })
+          : undefined,
+      cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+      },
+    })
+  )
+  .use((req: Request, res: Response, next: NextFunction) => {
+    res.locals.currentUser = req.session && (req.session as any).user
+      ? (req.session as any).user
+      : null;
+    next();
+  });
+
+app.use("/", indexRouter);
+app.use("/authors", authorRouter);
+
+export function start() {
+  if (process.env.DATABASE_URL) {
+    initializeDatabase()
+      .then(() => console.log("Connected to database"))
+      .catch((error) => console.error(error));
+  } else {
+    console.error("DATABASE_URL is not configured");
+  }
+
+  return app.listen(process.env.PORT || 3000);
+}
+
+if (require.main === module) {
+  start();
+}
+
+export { app };

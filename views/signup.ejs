@@ -1,0 +1,45 @@
+<div class="row justify-content-center align-items-center login-shell">
+    <div class="col-md-8 col-lg-6 col-xl-5">
+        <div class="card login-card border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="form-icon mx-auto"><i class="bi bi-person-plus"></i></div>
+                    <span class="section-label mt-3">Create account</span>
+                    <h1 class="h2 mb-2">Join My Library</h1>
+                    <p class="text-secondary mb-0">Create an account to manage authors.</p>
+                </div>
+
+                <form action="/signup" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Full name</label>
+                        <input class="form-control form-control-lg" id="name" type="text" name="name" value="<%= locals.name || "" %>" placeholder="Your name" autocomplete="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control form-control-lg" id="username" type="text" name="username" value="<%= locals.username || "" %>" placeholder="Choose a username" autocomplete="username" minlength="3" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="signup-email">Email address</label>
+                        <input class="form-control form-control-lg" id="signup-email" type="email" name="email" value="<%= locals.email || "" %>" placeholder="you@example.com" autocomplete="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="signup-password">Password</label>
+                        <input class="form-control form-control-lg" id="signup-password" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="confirm-password">Confirm password</label>
+                        <input class="form-control form-control-lg" id="confirm-password" type="password" name="confirmPassword" placeholder="Repeat your password" autocomplete="new-password" minlength="8" required>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100" type="submit">
+                        Create account
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </form>
+                <p class="text-center text-secondary mt-4 mb-0">
+                    Already have an account?
+                    <a class="text-decoration-none" href="/login">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

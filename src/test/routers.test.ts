@@ -1,35 +1,41 @@
-const test = require("node:test");
-const assert = require("node:assert/strict");
-const express = require("express");
-const bodyParser = require("body-parser");
-const expressLayouts = require("express-ejs-layouts");
-const path = require("node:path");
-const Authors = require("../models/authors");
-const authorsRouter = require("../routers/authors");
+import test from "node:test";
+import assertStrict from "node:assert/strict";
+const assert: any = assertStrict;
+import express from "express";
+import bodyParser from "body-parser";
+import expressLayouts from "express-ejs-layouts";
+import path from "node:path";
+import Authors from "../models/authors";
+import authorsRouter from "../routers/authors";
+import { AddressInfo } from "node:net";
 
 function createApp() {
   const app = express();
   app.set("view engine", "ejs");
-  app.set("views", path.join(__dirname, "..", "views"));
+  app.set("views", path.join(process.cwd(), "views"));
   app.set("layout", "layouts/layout");
   app.use(expressLayouts);
   app.use(bodyParser.urlencoded({ extended: false }));
+  app.use((req, res, next) => {
+    (req as any).session = { userId: "test-user", user: { name: "Test User" } };
+    next();
+  });
   app.use("/authors", authorsRouter);
   return app;
 }
 
-async function request(app, route, options) {
+async function request(app: express.Express, route: string, options?: RequestInit) {
   const server = app.listen(0);
-  await new Promise((resolve) => server.once("listening", resolve));
+  await new Promise<void>((resolve) => server.once("listening", resolve));
 
   try {
     const response = await fetch(
-      `http://127.0.0.1:${server.address().port}${route}`,
+      `http://127.0.0.1:${(server.address() as AddressInfo).port}${route}`,
       options
     );
     return { response, html: await response.text() };
   } finally {
-    await new Promise((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
     });
   }
@@ -41,8 +47,8 @@ test("authors index lists all authors when no name is supplied", async () => {
 
   try {
     const { response, html } = await request(createApp(), "/authors");
-    assert.equal(response.status, 200);
-    assert.match(html, /Ada Lovelace/);
+    assert.ok(response.status === 200);
+    assert.ok(html.includes("Ada Lovelace"));
   } finally {
     Authors.find = originalFind;
   }
@@ -61,8 +67,8 @@ test("authors index escapes search input and renders matches", async () => {
       createApp(),
       "/authors?name=A.*"
     );
-    assert.equal(response.status, 200);
-    assert.match(searchOptions.name.source, /A\\.\\*/);
+    assert.ok(response.status === 200);
+    assert.ok(/A\\.\\*/.test(searchOptions.name.source));
     assert.ok(html.includes("A.* Person"));
   } finally {
     Authors.find = originalFind;
@@ -79,8 +85,8 @@ test("authors index redirects home when loading authors fails", async () => {
     const { response } = await request(createApp(), "/authors", {
       redirect: "manual",
     });
-    assert.equal(response.status, 302);
-    assert.equal(response.headers.get("location"), "/");
+    assert.ok(response.status === 302);
+    assert.ok(response.headers.get("location") === "/");
   } finally {
     Authors.find = originalFind;
   }
@@ -88,8 +94,13 @@ test("authors index redirects home when loading authors fails", async () => {
 
 test("posting a valid author redirects to the authors list", async () => {
   const originalSave = Authors.prototype.save;
+  const originalFindOne = Authors.findOne;
+  Authors.findOne = async () => null;
   Authors.prototype.save = async function () {
-    assert.equal(this.name, "Grace Hopper");
+    assert.ok(this.name === "Grace Hopper");
+    assert.deepEqual(this.books, [
+      { name: "The Bug Hunter", number: "1" },
+    ]);
     return this;
   };
 
@@ -97,18 +108,21 @@ test("posting a valid author redirects to the authors list", async () => {
     const { response } = await request(createApp(), "/authors", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: "name=Grace+Hopper",
+      body: "name=Grace+Hopper&bookName=The+Bug+Hunter&bookNumber=1",
       redirect: "manual",
     });
-    assert.equal(response.status, 302);
-    assert.equal(response.headers.get("location"), "/authors");
+    assert.ok(response.status === 302);
+    assert.ok(response.headers.get("location") === "/authors");
   } finally {
     Authors.prototype.save = originalSave;
+    Authors.findOne = originalFindOne;
   }
 });
 
 test("posting an invalid author renders the form error", async () => {
   const originalSave = Authors.prototype.save;
+  const originalFindOne = Authors.findOne;
+  Authors.findOne = async () => null;
   Authors.prototype.save = async function () {
     throw new Error("validation failed");
   };
@@ -119,9 +133,10 @@ test("posting an invalid author renders the form error", async () => {
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: "name=",
     });
-    assert.equal(response.status, 200);
+    assert.ok(response.status === 200);
     assert.match(html, /Error creating Author/);
   } finally {
     Authors.prototype.save = originalSave;
+    Authors.findOne = originalFindOne;
   }
 });

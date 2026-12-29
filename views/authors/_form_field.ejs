@@ -1,2 +1,38 @@
-<label>Name</label>
-<input type=text name="name" value="<%= author.name %>">
+<label class="form-label" for="author-name">Author name</label>
+<input class="form-control form-control-lg" id="author-name" type="text" name="name" value="<%= author.name %>" placeholder="e.g. Maya Angelou" required autofocus>
+
+<div class="mt-4">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+        <label class="form-label mb-0">Books</label>
+        <button class="btn btn-sm btn-outline-primary" type="button" id="add-book">
+            <i class="bi bi-plus-lg me-1"></i>Add book
+        </button>
+    </div>
+    <div id="book-fields">
+        <% const books = Array.isArray(author.books) && author.books.length ? author.books : [{ name: "", number: "" }]; %>
+        <% books.forEach(book => { %>
+        <div class="row g-2 mb-2 book-row">
+            <div class="col-md-8">
+                <input class="form-control" type="text" name="bookName" value="<%= book.name %>" placeholder="Book name">
+            </div>
+            <div class="col-md-4">
+                <input class="form-control" type="number" name="bookNumber" value="<%= book.number %>" placeholder="Book number" min="1" step="1">
+            </div>
+        </div>
+        <% }) %>
+    </div>
+</div>
+<script>
+    document.getElementById("add-book")?.addEventListener("click", () => {
+        const row = document.createElement("div");
+        row.className = "row g-2 mb-2 book-row";
+        row.innerHTML = `
+            <div class="col-md-8">
+                <input class="form-control" type="text" name="bookName" placeholder="Book name">
+            </div>
+            <div class="col-md-4">
+                <input class="form-control" type="number" name="bookNumber" placeholder="Book number" min="1" step="1">
+            </div>`;
+        document.getElementById("book-fields").appendChild(row);
+    });
+</script>

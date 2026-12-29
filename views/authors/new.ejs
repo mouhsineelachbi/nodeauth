@@ -1,6 +1,24 @@
-<h2>New Author</h2>
-<form action="/authors" method="POST" >
-    <%- include('_form_field') %>
-    <a href="/authors">Cancel</a>
-    <button type="submit">Create</button>
-</form>
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-7">
+        <a class="back-link d-inline-flex align-items-center mb-4" href="/authors">
+            <i class="bi bi-arrow-left me-2"></i>Back to authors
+        </a>
+        <div class="card form-card border-0">
+            <div class="card-body p-4 p-md-5">
+                <div class="form-icon"><i class="bi bi-person-plus"></i></div>
+                <span class="section-label">New entry</span>
+                <h1 class="h2 mb-2">Add an Author</h1>
+                <p class="text-secondary mb-4">Add an author to your personal library collection.</p>
+                <form action="/authors" method="POST">
+                    <%- include('_form_field') %>
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+                        <a class="btn btn-outline-secondary btn-lg" href="/authors">Cancel</a>
+                        <button class="btn btn-primary btn-lg px-4" type="submit">
+                            <i class="bi bi-check-lg me-2"></i>Create Author
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
