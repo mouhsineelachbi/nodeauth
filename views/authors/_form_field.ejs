@@ -9,14 +9,28 @@
         </button>
     </div>
     <div id="book-fields">
-        <% const books = Array.isArray(author.books) && author.books.length ? author.books : [{ name: "", number: "" }]; %>
+        <% const books = Array.isArray(author.books) && author.books.length ? author.books : [{ name: "", number: "", type: "", publicationDate: "", coverImageUrl: "" }]; %>
         <% books.forEach(book => { %>
-        <div class="row g-2 mb-2 book-row">
-            <div class="col-md-8">
+        <div class="row g-2 mb-3 book-row">
+            <div class="col-md-6">
                 <input class="form-control" type="text" name="bookName" value="<%= book.name %>" placeholder="Book name">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
                 <input class="form-control" type="number" name="bookNumber" value="<%= book.number %>" placeholder="Book number" min="1" step="1">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="bookType">
+                    <option value="">Book type</option>
+                    <% ["Fiction","Non-fiction","Biography","Fantasy","Science Fiction","Mystery","Romance","History","Poetry","Other"].forEach(type => { %>
+                    <option value="<%= type %>" <%= book.type === type ? "selected" : "" %>><%= type %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input class="form-control" type="date" name="publicationDate" value="<%= book.publicationDate %>" aria-label="Publication date">
+            </div>
+            <div class="col-md-7">
+                <input class="form-control" type="url" name="coverImageUrl" value="<%= book.coverImageUrl %>" placeholder="Cover image URL">
             </div>
         </div>
         <% }) %>
@@ -27,11 +41,32 @@
         const row = document.createElement("div");
         row.className = "row g-2 mb-2 book-row";
         row.innerHTML = `
-            <div class="col-md-8">
+            <div class="col-md-6">
                 <input class="form-control" type="text" name="bookName" placeholder="Book name">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
                 <input class="form-control" type="number" name="bookNumber" placeholder="Book number" min="1" step="1">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="bookType">
+                    <option value="">Book type</option>
+                    <option>Fiction</option>
+                    <option>Non-fiction</option>
+                    <option>Biography</option>
+                    <option>Fantasy</option>
+                    <option>Science Fiction</option>
+                    <option>Mystery</option>
+                    <option>Romance</option>
+                    <option>History</option>
+                    <option>Poetry</option>
+                    <option>Other</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <input class="form-control" type="date" name="publicationDate" aria-label="Publication date">
+            </div>
+            <div class="col-md-7">
+                <input class="form-control" type="url" name="coverImageUrl" placeholder="Cover image URL">
             </div>`;
         document.getElementById("book-fields").appendChild(row);
     });

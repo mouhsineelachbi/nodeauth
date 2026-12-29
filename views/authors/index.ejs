@@ -38,7 +38,18 @@
                 <p class="text-secondary mb-2 small"><%= author.books.length %> <%= author.books.length === 1 ? "book" : "books" %></p>
                 <ul class="list-unstyled mb-0 small">
                     <% author.books.slice(0, 3).forEach(book => { %>
-                    <li class="text-truncate"><i class="bi bi-book me-1"></i><%= book.name %> <span class="text-secondary">#<%= book.number %></span></li>
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <% if (book.coverImageUrl) { %>
+                        <img class="book-cover" src="<%= book.coverImageUrl %>" alt="">
+                        <% } else { %>
+                        <span class="book-cover-placeholder"><i class="bi bi-book"></i></span>
+                        <% } %>
+                        <span class="text-truncate">
+                            <strong><%= book.name %></strong> <span class="text-secondary">#<%= book.number %></span>
+                            <% if (book.type) { %><br><span class="text-secondary"><%= book.type %></span><% } %>
+                            <% if (book.publicationDate) { %><br><span class="text-secondary"><%= book.publicationDate %></span><% } %>
+                        </span>
+                    </li>
                     <% }) %>
                 </ul>
                 <% } else { %>
