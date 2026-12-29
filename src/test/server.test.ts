@@ -76,6 +76,24 @@ test("signup route serves the Angular SPA", async () => {
   });
 });
 
+test("signup API accepts JSON", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/api/signup`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "JSON Client",
+        username: "json-client",
+        email: "json-client@example.com",
+        password: "short",
+        confirmPassword: "short",
+      }),
+    });
+
+    assert.equal(response.status, 400);
+  });
+});
+
 test("profile page requires authentication", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/profile`, { redirect: "manual" });
