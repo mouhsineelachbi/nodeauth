@@ -1,5 +1,10 @@
 import "reflect-metadata";
+import dotenv from "dotenv";
 import { DataSource, EntitySchema } from "typeorm";
+
+if (process.env.NODE_ENV !== "production") {
+  dotenv.config();
+}
 
 const dbType = String(process.env.DB_TYPE || "mongodb").toLowerCase();
 const supportedTypes = ["mongodb", "postgres", "mssql", "oracle"];
@@ -63,6 +68,16 @@ const UserEntity = new EntitySchema({
     passwordHash: {
       type: "varchar",
       length: isMongo ? undefined : 255,
+    },
+    avatarUrl: {
+      type: "varchar",
+      length: isMongo ? undefined : 2048,
+      nullable: true,
+    },
+    timezone: {
+      type: "varchar",
+      length: isMongo ? undefined : 64,
+      nullable: true,
     },
   },
 });
