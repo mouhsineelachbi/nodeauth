@@ -9,6 +9,7 @@ import path from "node:path";
 import { initializeDatabase } from "./orm/data-source";
 import indexRouter from "./routers/index";
 import authorRouter from "./routers/authors";
+import adminRouter from "./routers/admin";
 
 if (process.env.NODE_ENV !== "production") {
   dotenv.config();
@@ -48,11 +49,13 @@ app
     res.locals.currentUser = req.session && (req.session as any).user
       ? (req.session as any).user
       : null;
+    res.locals.isAdmin = Boolean(req.session && (req.session as any).isAdmin);
     next();
   });
 
 app.use("/", indexRouter);
 app.use("/authors", authorRouter);
+app.use("/admin", adminRouter);
 
 export function start() {
   if (process.env.DATABASE_URL) {

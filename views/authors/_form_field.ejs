@@ -21,7 +21,7 @@
             <div class="col-md-4">
                 <select class="form-select" name="bookType">
                     <option value="">Book type</option>
-                    <% ["Fiction","Non-fiction","Biography","Fantasy","Science Fiction","Mystery","Romance","History","Poetry","Other"].forEach(type => { %>
+                    <% bookTypes.forEach(type => { %>
                     <option value="<%= type %>" <%= book.type === type ? "selected" : "" %>><%= type %></option>
                     <% }) %>
                 </select>
@@ -50,16 +50,9 @@
             <div class="col-md-4">
                 <select class="form-select" name="bookType">
                     <option value="">Book type</option>
-                    <option>Fiction</option>
-                    <option>Non-fiction</option>
-                    <option>Biography</option>
-                    <option>Fantasy</option>
-                    <option>Science Fiction</option>
-                    <option>Mystery</option>
-                    <option>Romance</option>
-                    <option>History</option>
-                    <option>Poetry</option>
-                    <option>Other</option>
+                    <% bookTypes.forEach(type => { %>
+                    <option><%= type %></option>
+                    <% }) %>
                 </select>
             </div>
             <div class="col-md-5">

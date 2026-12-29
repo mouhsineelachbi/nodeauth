@@ -10,7 +10,7 @@
                 <h1 class="h2 mb-2">Add an Author</h1>
                 <p class="text-secondary mb-4">Add an author to your personal library collection.</p>
                 <form action="/authors" method="POST">
-                    <%- include('_form_field') %>
+                    <%- include('_form_field', { bookTypes }) %>
                     <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
                         <a class="btn btn-outline-secondary btn-lg" href="/authors">Cancel</a>
                         <button class="btn btn-primary btn-lg px-4" type="submit">
