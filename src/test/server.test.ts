@@ -43,6 +43,15 @@ test("header only shows sign in when signed out", async () => {
   });
 });
 
+test("homepage header does not show add author", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/`);
+    const html = await response.text();
+
+    assert.doesNotMatch(html, /href="\/authors\/new"/);
+  });
+});
+
 test("authors new page renders the create form", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/authors/new`, { redirect: "manual" });
