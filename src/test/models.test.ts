@@ -20,6 +20,12 @@ test("Author model accepts a name", async () => {
   assert.equal(author.name, "Katherine Johnson");
 });
 
+test("Author model normalizes missing books to an empty array", () => {
+  const author = new Authors({ name: "Legacy Author" });
+
+  assert.deepEqual(author.books, []);
+});
+
 test("Author model stores structured books", () => {
   const author = new Authors({
     name: "Ursula Le Guin",

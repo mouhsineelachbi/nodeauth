@@ -12,6 +12,11 @@ const authorsSearchLimiter = RateLimit({
   max: 100, // limit each IP to 100 requests per windowMs for the authors index
 });
 
+const authorsCreateLimiter = RateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 50, // limit each IP to 50 create attempts per windowMs
+});
+
 const defaultBookTypes = [
   "Fiction",
   "Non-fiction",
@@ -60,11 +65,11 @@ router.get("/", authorsSearchLimiter, async (req: Request, res: Response) => {
 });
 
 // New Author Route
-router.get("/new", (req: Request, res: Response) =>
+router.get("/new", authorsSearchLimiter, (req: Request, res: Response) =>
   renderAuthorForm(req, res, new Authors())
 );
 
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", authorsCreateLimiter, async (req: Request, res: Response) => {
   const name = String(req.body.name || "").trim();
   if (!name) {
     const author = new Authors({ name, ownerId: (req.session as any).userId });

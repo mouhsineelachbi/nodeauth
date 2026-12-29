@@ -50,7 +50,8 @@ export default class Authors {
           mongoQuery.ownerId = ownerId;
         }
       }
-      return repository.find(mongoQuery);
+      const authors = await repository.find(mongoQuery);
+      return authors.map((author: any) => new Authors(author));
     }
 
     const repository: any = dataSource.getRepository("Author");
@@ -64,7 +65,8 @@ export default class Authors {
     if (searchOptions.ownerId) {
       options.where = { ...options.where, ownerId: searchOptions.ownerId };
     }
-    return repository.find(options);
+    const authors = await repository.find(options);
+    return authors.map((author: any) => new Authors(author));
   }
 
   static async findOne(searchOptions: any = {}) {

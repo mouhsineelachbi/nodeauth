@@ -16,6 +16,10 @@ if (process.env.NODE_ENV !== "production") {
 }
 const app = express();
 
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 app
   .set("view engine", "ejs")
 
@@ -42,6 +46,7 @@ app
       cookie: {
         httpOnly: true,
         sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
       },
     })
   )
