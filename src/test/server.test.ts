@@ -33,6 +33,16 @@ test("homepage renders the library page", async () => {
   });
 });
 
+test("header only shows sign in when signed out", async () => {
+  await withServer(async (baseUrl) => {
+    const response = await fetch(`${baseUrl}/`);
+    const html = await response.text();
+
+    assert.match(html, /href="\/login">/);
+    assert.doesNotMatch(html, /href="\/signup">/);
+  });
+});
+
 test("authors new page renders the create form", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/authors/new`, { redirect: "manual" });
