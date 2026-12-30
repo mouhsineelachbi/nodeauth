@@ -19,12 +19,13 @@ services:
   app:
     build:
       context: .
+      dockerfile: server/Dockerfile
     restart: unless-stopped
     develop:
       watch:
         - path: ./server
           action: rebuild
-        - path: ./Dockerfile
+        - path: ./server/Dockerfile
           action: rebuild
     environment:
       NODE_ENV: production

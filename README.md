@@ -37,6 +37,7 @@ It includes session-based login and signup, profile management, protected author
 │   ├── public/             # Public static assets
 │   └── Dockerfile          # Angular production image served by Nginx
 ├── server/                 # Express/TypeORM backend
+│   ├── Dockerfile          # Combined server and Angular production image
 │   └── src/
 │       ├── models/         # User, author, and book-type models
 │       ├── orm/            # TypeORM data source configuration
@@ -44,7 +45,6 @@ It includes session-based login and signup, profile management, protected author
 │       ├── middleware/     # Authentication middleware
 │       ├── test/           # Server tests
 │       └── server.ts       # Application entry point
-├── Dockerfile              # Combined production image
 ├── docker-compose.yml      # Application and MongoDB services
 ├── docker-compose.databases.yml
 └── .github/workflows/      # Client and server CI workflows
@@ -217,7 +217,7 @@ npm run test:e2e --prefix client
 Build and run the combined application image:
 
 ```bash
-docker build -t nodeauth .
+docker build -f server/Dockerfile -t nodeauth .
 docker run --env-file .env -p 3000:3000 nodeauth
 ```
 

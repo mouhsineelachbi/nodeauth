@@ -9,13 +9,11 @@ on:
     branches: [develop, master]
     paths:
       - "server/**"
-      - "Dockerfile"
       - "docker-compose*.yml"
   pull_request:
     branches: [develop, master]
     paths:
       - "server/**"
-      - "Dockerfile"
       - "docker-compose*.yml"
 
 jobs:
