@@ -1,0 +1,182 @@
+<div class="page-heading d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+    <div>
+        <span class="section-label">Administration</span>
+        <h1 class="mb-1">Library Administration</h1>
+        <p class="text-secondary mb-0">Manage users, books, and book types.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card form-card border-0 mb-4">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Users</h2>
+                <% if (users.length) { %>
+                <div class="table-responsive" aria-label="Users table">
+                    <table class="table align-middle mb-0 admin-users-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th class="text-end text-nowrap">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% users.forEach(user => { %>
+                            <tr>
+                                <td><%= user.name %></td>
+                                <td><%= user.username || "-" %></td>
+                                <td><%= user.email %></td>
+                                <td>
+                                    <% if (user.blocked) { %>
+                                    <span class="badge text-bg-danger">Blocked</span>
+                                    <% } else { %>
+                                    <span class="badge text-bg-success">Active</span>
+                                    <% } %>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <% if (user.email && user.email.toLowerCase() === String(process.env.ADMIN_EMAIL || "").trim().toLowerCase()) { %>
+                                    <span class="badge text-bg-secondary">Protected</span>
+                                    <% } else { %>
+                                    <form action="/admin/users/<%= user.id %>/<%= user.blocked ? "unblock" : "block" %>" method="POST">
+                                        <button class="btn btn-sm <%= user.blocked ? "btn-outline-success" : "btn-outline-danger" %>" type="submit">
+                                            <%= user.blocked ? "Unblock" : "Block" %>
+                                        </button>
+                                    </form>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } else { %>
+                <p class="text-secondary mb-0">No users found.</p>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="card form-card border-0 mb-4">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Authors</h2>
+                <% if (authors.length) { %>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% authors.forEach(author => { %>
+                            <tr>
+                                <td>
+                                    <form action="/admin/authors/<%= author.id %>" method="POST" class="d-flex gap-2">
+                                        <input class="form-control form-control-sm" type="text" name="name" value="<%= author.name %>" required>
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+                                    </form>
+                                </td>
+                                <td class="text-end">
+                                    <form action="/admin/authors/<%= author.id %>/delete" method="POST" onsubmit="return confirm('Delete this author and all of their books?')">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } else { %>
+                <p class="text-secondary mb-0">No authors found.</p>
+                <% } %>
+            </div>
+        </div>
+
+        <div class="card form-card border-0">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Books</h2>
+                <% if (books.length) { %>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Number</th>
+                                <th>Type</th>
+                                <th>Author</th>
+                                <th>Publication</th>
+                                <th>Cover URL</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% books.forEach((book, bookIndex) => { %>
+                            <tr>
+                                <td>
+                                    <form action="/admin/authors/<%= book.authorId %>/books/<%= book.bookIndex %>" method="POST" id="book-<%= bookIndex %>-form">
+                                        <input class="form-control form-control-sm" type="text" name="name" value="<%= book.name %>" required>
+                                    </form>
+                                </td>
+                                <td><input class="form-control form-control-sm" type="number" name="number" value="<%= book.number %>" min="1" form="book-<%= bookIndex %>-form"></td>
+                                <td>
+                                    <select class="form-select form-select-sm" name="type" form="book-<%= bookIndex %>-form">
+                                        <option value="">Book type</option>
+                                        <% bookTypes.forEach(bookType => { %>
+                                        <option value="<%= bookType.name %>" <%= book.type === bookType.name ? "selected" : "" %>><%= bookType.name %></option>
+                                        <% }) %>
+                                    </select>
+                                </td>
+                                <td><%= book.authorName %></td>
+                                <td><input class="form-control form-control-sm" type="date" name="publicationDate" value="<%= book.publicationDate || "" %>" form="book-<%= bookIndex %>-form"></td>
+                                <td><input class="form-control form-control-sm" type="url" name="coverImageUrl" value="<%= book.coverImageUrl || "" %>" form="book-<%= bookIndex %>-form"></td>
+                                <td>
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <button class="btn btn-sm btn-outline-primary" type="submit" form="book-<%= bookIndex %>-form">Update</button>
+                                        <form action="/admin/authors/<%= book.authorId %>/books/<%= book.bookIndex %>/delete" method="POST" onsubmit="return confirm('Delete this book?')">
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+                <% } else { %>
+                <p class="text-secondary mb-0">No books found.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-5">
+        <div class="card form-card border-0">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3">Book Types</h2>
+                <form action="/admin/book-types" method="POST" class="d-flex gap-2 mb-4">
+                    <input class="form-control" type="text" name="name" placeholder="New book type" maxlength="100" required>
+                    <button class="btn btn-primary" type="submit">Add</button>
+                </form>
+                <% if (bookTypes.length) { %>
+                <ul class="list-group">
+                    <% bookTypes.forEach(bookType => { %>
+                    <li class="list-group-item">
+                        <form action="/admin/book-types/<%= bookType.id %>" method="POST" class="d-flex gap-2">
+                            <i class="bi bi-tag text-primary align-self-center"></i>
+                            <input class="form-control form-control-sm" type="text" name="name" value="<%= bookType.name %>" required>
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Update</button>
+                            <button class="btn btn-sm btn-outline-danger" type="submit" formaction="/admin/book-types/<%= bookType.id %>/delete" formmethod="POST" onclick="return confirm('Delete this book type?')">Delete</button>
+                        </form>
+                    </li>
+                    <% }) %>
+                </ul>
+                <% } else { %>
+                <p class="text-secondary mb-0">No custom book types yet.</p>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
