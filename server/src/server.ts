@@ -5,6 +5,7 @@ import bodyParser from "body-parser";
 const session = require("express-session") as (options: any) => express.RequestHandler;
 import { MongoStore } from "connect-mongo";
 import path from "node:path";
+import rateLimit from "express-rate-limit";
 import { initializeDatabase } from "./orm/data-source";
 import indexRouter from "./routers/index";
 import authorRouter from "./routers/authors";
@@ -19,6 +20,13 @@ const app = express();
 if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
+
+const spaFallbackRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 app
   .use(express.json({ limit: "10mb" }))
@@ -67,7 +75,7 @@ app.use("/admin", adminRouter);
 
 app.use(express.static(clientDist));
 
-app.get("*", (req: Request, res: Response) => {
+app.get("*", spaFallbackRateLimiter, (req: Request, res: Response) => {
   if (req.path.startsWith("/api/")) {
     return res.status(404).json({ error: "API endpoint not found" });
   }
