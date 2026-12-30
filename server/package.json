@@ -7,6 +7,7 @@
     "build:server": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "devStart": "tsx watch src/server.ts",
+    "seed": "tsx src/seed.ts",
     "test": "tsx --test src/test/*.ts"
   },
   "keywords": [],
