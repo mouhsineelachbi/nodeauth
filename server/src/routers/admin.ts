@@ -1,9 +1,10 @@
 import express, { Request, Response } from "express";
+import path from "node:path";
 import Authors from "../models/authors";
 import BookTypes from "../models/bookTypes";
 import Users from "../models/users";
 import { requireAdmin } from "../middleware/auth";
-import path from "node:path";
+import { clientDist } from "../paths";
 
 const router = express.Router();
 
@@ -16,7 +17,7 @@ export function isAdministratorEmail(email: string) {
 
 router.get("/", async (req: Request, res: Response) => {
   if (!req.headers.accept?.includes("application/json")) {
-    return res.sendFile(path.join(process.cwd(), "client", "dist", "client", "browser", "index.html"));
+    return res.sendFile(path.join(clientDist, "index.html"));
   }
   try {
     const [users, authors, bookTypes] = await Promise.all([
@@ -32,15 +33,9 @@ router.get("/", async (req: Request, res: Response) => {
         bookIndex,
       }))
     );
-    res.render("admin/index", { users, authors, books, bookTypes });
+    res.json({ users, authors, books, bookTypes });
   } catch {
-    res.render("admin/index", {
-      users: [],
-      authors: [],
-      books: [],
-      bookTypes: [],
-      errorMessage: "Unable to load administration data.",
-    });
+    res.status(500).json({ error: "Unable to load administration data." });
   }
 });
 

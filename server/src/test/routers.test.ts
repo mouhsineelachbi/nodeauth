@@ -3,18 +3,12 @@ import assertStrict from "node:assert/strict";
 const assert: any = assertStrict;
 import express from "express";
 import bodyParser from "body-parser";
-import expressLayouts from "express-ejs-layouts";
-import path from "node:path";
 import Authors from "../models/authors";
 import authorsRouter from "../routers/authors";
 import { AddressInfo } from "node:net";
 
 function createApp() {
   const app = express();
-  app.set("view engine", "ejs");
-  app.set("views", path.join(process.cwd(), "views"));
-  app.set("layout", "layouts/layout");
-  app.use(expressLayouts);
   app.use(bodyParser.urlencoded({ extended: false }));
   app.use((req, res, next) => {
     (req as any).session = { userId: "test-user", user: { name: "Test User" } };
@@ -142,7 +136,7 @@ test("posting an invalid author renders the form error", async () => {
       headers: { "content-type": "application/x-www-form-urlencoded" },
       body: "name=",
     });
-    assert.ok(response.status === 200);
+    assert.ok(response.status === 400);
     assert.match(html, /Error creating Author/);
   } finally {
     Authors.prototype.save = originalSave;
