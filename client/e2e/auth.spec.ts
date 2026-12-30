@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('client signup and sign-in', async ({ page }) => {
-  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const suffix = `${Date.now()}-${crypto.randomUUID()}`;
   const name = 'Playwright Auth Test';
   const username = `e2e-${suffix}`;
   const email = `e2e-${suffix}@example.com`;
