@@ -5,34 +5,7 @@ import { HttpClient } from '@angular/common/http';
 @Component({
   standalone: true,
   imports: [FormsModule],
-  template: `
-    <div class="card" style="max-width: 720px; margin: 0 auto;">
-      <h1>Profile</h1>
-      @if (error()) { <p class="error">{{ error() }}</p> }
-      @if (success()) { <p class="success">{{ success() }}</p> }
-      @if (profile) {
-        <form (ngSubmit)="submit()">
-          <label class="form-field">Username
-            <input name="username" [(ngModel)]="profile.username" required>
-          </label>
-          <label class="form-field">Email
-            <input type="email" name="email" [(ngModel)]="profile.email" required>
-          </label>
-          <label class="form-field">Avatar URL
-            <input type="url" name="avatarUrl" [(ngModel)]="profile.avatarUrl">
-          </label>
-          <label class="form-field">Timezone
-            <select name="timezone" [(ngModel)]="profile.timezone">
-              @for (timezone of timezones; track timezone) {
-                <option [value]="timezone">{{ timezone }}</option>
-              }
-            </select>
-          </label>
-          <button class="button" type="submit">Save profile</button>
-        </form>
-      }
-    </div>
-  `,
+  templateUrl: './profile.html',
 })
 export class ProfileComponent {
   private http = inject(HttpClient);

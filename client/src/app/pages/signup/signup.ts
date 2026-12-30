@@ -6,21 +6,7 @@ import { RouterLink } from '@angular/router';
 @Component({
   standalone: true,
   imports: [FormsModule, RouterLink],
-  template: `
-    <div class="card" style="max-width: 520px; margin: 32px auto;">
-      <h1>Create account</h1>
-      @if (error()) { <p class="error">{{ error() }}</p> }
-      <form (ngSubmit)="submit()">
-        <label class="form-field">Full name<input name="name" [(ngModel)]="name" required></label>
-        <label class="form-field">Username<input name="username" [(ngModel)]="username" required></label>
-        <label class="form-field">Email<input type="email" name="email" [(ngModel)]="email" required></label>
-        <label class="form-field">Password<input type="password" name="password" [(ngModel)]="password" minlength="8" required></label>
-        <label class="form-field">Confirm password<input type="password" name="confirmPassword" [(ngModel)]="confirmPassword" minlength="8" required></label>
-        <button class="button" type="submit">Create account</button>
-      </form>
-      <p>Already have an account? <a routerLink="/login">Sign in</a></p>
-    </div>
-  `,
+  templateUrl: './signup.html',
 })
 export class SignupComponent {
   private http = inject(HttpClient);
