@@ -1,12 +1,17 @@
 import express, { Request, Response } from "express";
 import path from "node:path";
 import bcrypt from "bcryptjs";
+import rateLimit from "express-rate-limit";
 import Users from "../models/users";
 import Authors from "../models/authors";
 import BookTypes from "../models/bookTypes";
 import { clientDist } from "../paths";
 
 const router = express.Router();
+const spaRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+});
 
 function isAdminUser(user: { email?: string } | null | undefined) {
     const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
@@ -267,18 +272,18 @@ router.get('/api/admin', async (req: Request, res: Response)=>{
     }
 })
 
-router.get('/', (req: Request, res: Response)=>{
+router.get('/', spaRateLimiter, (req: Request, res: Response)=>{
     sendSpa(req, res);
 })
 
-router.get('/login', (req: Request, res: Response)=>{
+router.get('/login', spaRateLimiter, (req: Request, res: Response)=>{
     if (req.session && (req.session as any).userId) {
         return res.redirect('/authors');
     }
     sendSpa(req, res);
 })
 
-router.get('/signup', (req: Request, res: Response)=>{
+router.get('/signup', spaRateLimiter, (req: Request, res: Response)=>{
     if (req.session && (req.session as any).userId) {
         return res.redirect('/authors');
     }
