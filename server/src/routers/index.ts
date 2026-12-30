@@ -2,7 +2,6 @@ import express, { Request, Response } from "express";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 import rateLimit from "express-rate-limit";
-import rateLimit from "express-rate-limit";
 import Users from "../models/users";
 import Authors from "../models/authors";
 import BookTypes from "../models/bookTypes";
@@ -14,11 +13,6 @@ const spaRateLimiter = rateLimit({
     max: 100,
     standardHeaders: true,
     legacyHeaders: false,
-});
-
-const spaRateLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 100,
 });
 
 function isAdminUser(user: { email?: string } | null | undefined) {
@@ -275,18 +269,18 @@ router.get('/api/admin', async (req: Request, res: Response)=>{
             books,
             bookTypes,
         });
-router.get('/', spaRateLimiter, (req: Request, res: Response)=>{
+    } catch {
         res.status(500).json({ error: "Unable to load administration data." });
     }
 })
-router.get('/login', spaRateLimiter, (req: Request, res: Response)=>{
+
 router.get('/', spaRateLimiter, (req: Request, res: Response)=>{
     sendSpa(req, res);
 })
 
 router.get('/login', spaRateLimiter, (req: Request, res: Response)=>{
     if (req.session && (req.session as any).userId) {
-router.get('/signup', spaRateLimiter, (req: Request, res: Response)=>{
+        return res.redirect('/authors');
     }
     sendSpa(req, res);
 })
@@ -297,12 +291,12 @@ router.get('/signup', spaRateLimiter, (req: Request, res: Response)=>{
     }
     sendSpa(req, res);
 })
-router.get('/profile', spaRateLimiter, async (req: Request, res: Response)=>{
-router.post('/logout', (req: Request, res: Response)=>{
+
+router.post('/logout', spaRateLimiter, (req: Request, res: Response)=>{
     req.session.destroy(() => res.redirect('/login'));
 })
 
-router.get('/profile', async (req: Request, res: Response)=>{
+router.get('/profile', spaRateLimiter, async (req: Request, res: Response)=>{
     if (!req.session || !(req.session as any).userId) {
         return res.redirect('/login');
     }
