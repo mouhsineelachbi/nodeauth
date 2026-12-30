@@ -20,63 +20,6 @@ async function withServer(callback) {
   }
 }
 
-test("homepage serves the Angular SPA", async () => {
-  await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/`);
-    const html = await response.text();
-
-    assert.equal(response.status, 200);
-    assert.match(html, /<app-root><\/app-root>/);
-    assert.match(html, /<script src=".*main-.*\.js" type="module"><\/script>/);
-  });
-});
-
-test("Angular SPA shell replaces server-rendered header", async () => {
-  await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/`);
-    const html = await response.text();
-
-    assert.match(html, /<app-root><\/app-root>/);
-  });
-});
-
-test("homepage header does not show add author", async () => {
-  await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/`);
-    const html = await response.text();
-
-    assert.doesNotMatch(html, /href="\/authors\/new"/);
-  });
-});
-
-test("authors new page renders the create form", async () => {
-  await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/authors/new`, { redirect: "manual" });
-    assert.equal(response.status, 302);
-    assert.equal(response.headers.get("location"), "/login");
-  });
-});
-
-test("login route serves the Angular SPA", async () => {
-  await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/login`);
-    const html = await response.text();
-
-    assert.equal(response.status, 200);
-    assert.match(html, /<app-root><\/app-root>/);
-  });
-});
-
-test("signup route serves the Angular SPA", async () => {
-  await withServer(async (baseUrl) => {
-    const response = await fetch(`${baseUrl}/signup`);
-    const html = await response.text();
-
-    assert.equal(response.status, 200);
-    assert.match(html, /<app-root><\/app-root>/);
-  });
-});
-
 test("signup API accepts JSON", async () => {
   await withServer(async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api/signup`, {

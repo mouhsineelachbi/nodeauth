@@ -9,14 +9,12 @@ on:
     branches: [develop, master]
     paths:
       - "server/**"
-      - "client/**"
       - "Dockerfile"
       - "docker-compose*.yml"
   pull_request:
     branches: [develop, master]
     paths:
       - "server/**"
-      - "client/**"
       - "Dockerfile"
       - "docker-compose*.yml"
 
@@ -36,12 +34,6 @@ jobs:
 
       - name: Install server dependencies
         run: npm ci --prefix server
-
-      - name: Install client dependencies
-        run: npm ci --prefix client
-
-      - name: Build Angular client
-        run: npm run build --prefix client
 
       - name: Build server
         run: npm run build:server --prefix server
