@@ -1,7 +1,6 @@
 import "reflect-metadata";
 import dotenv from "dotenv";
 import express, { NextFunction, Request, Response } from "express";
-import expressLayouts from "express-ejs-layouts";
 import bodyParser from "body-parser";
 const session = require("express-session") as (options: any) => express.RequestHandler;
 import { MongoStore } from "connect-mongo";
@@ -10,6 +9,7 @@ import { initializeDatabase } from "./orm/data-source";
 import indexRouter from "./routers/index";
 import authorRouter from "./routers/authors";
 import adminRouter from "./routers/admin";
+import { clientDist } from "./paths";
 
 if (process.env.NODE_ENV !== "production") {
   dotenv.config();
@@ -21,16 +21,6 @@ if (process.env.NODE_ENV === "production") {
 }
 
 app
-  .set("view engine", "ejs")
-
-  .set("views", path.join(process.cwd(), "views"))
-
-  .set("layout", "layouts/layout")
-
-  .use(expressLayouts)
-
-  .use(express.static(path.join(process.cwd(), "public")))
-
   .use(express.json({ limit: "10mb" }))
   .use(bodyParser.urlencoded({ limit: "10mb", extended: false }))
   .use(
@@ -75,7 +65,6 @@ app.use("/", indexRouter);
 app.use("/authors", authorRouter);
 app.use("/admin", adminRouter);
 
-const clientDist = path.join(process.cwd(), "client", "dist", "client", "browser");
 app.use(express.static(clientDist));
 
 app.get("*", (req: Request, res: Response) => {

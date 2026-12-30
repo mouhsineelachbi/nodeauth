@@ -22,13 +22,9 @@ services:
     restart: unless-stopped
     develop:
       watch:
-        - path: ./src
+        - path: ./server
           action: rebuild
         - path: ./Dockerfile
-          action: rebuild
-        - path: ./package.json
-          action: rebuild
-        - path: ./package-lock.json
           action: rebuild
     environment:
       NODE_ENV: production

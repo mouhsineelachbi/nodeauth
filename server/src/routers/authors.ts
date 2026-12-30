@@ -1,10 +1,11 @@
 import express, { Request, Response } from "express";
+import path from "node:path";
 import Authors from "../models/authors";
 import RateLimit from "express-rate-limit";
 import _ from "lodash";
 import { requireAuth } from "../middleware/auth";
 import BookTypes from "../models/bookTypes";
-import path from "node:path";
+import { clientDist } from "../paths";
 
 const router = express.Router();
 
@@ -41,7 +42,7 @@ async function renderAuthorForm(req: Request, res: Response, author: Authors, er
   } catch {
     // Keep the built-in choices available if the database is temporarily unavailable.
   }
-  return res.render("authors/new", { author, bookTypes, errorMessage });
+  return res.status(400).json({ error: errorMessage || "Unable to save author.", author, bookTypes });
 }
 
 router.use(requireAuth);
@@ -49,7 +50,7 @@ router.use(requireAuth);
 // ALL Authors
 router.get("/", authorsSearchLimiter, async (req: Request, res: Response) => {
   if (!req.headers.accept?.includes("application/json")) {
-    return res.sendFile(path.join(process.cwd(), "client", "dist", "client", "browser", "index.html"));
+    return res.sendFile(path.join(clientDist, "index.html"));
   }
   let searchOptions: any = {};
   searchOptions.ownerId = (req.session as any).userId;
@@ -71,7 +72,7 @@ router.get("/", authorsSearchLimiter, async (req: Request, res: Response) => {
 
 // New Author Route
 router.get("/new", authorsSearchLimiter, (req: Request, res: Response) =>
-  res.sendFile(path.join(process.cwd(), "client", "dist", "client", "browser", "index.html"))
+  res.sendFile(path.join(clientDist, "index.html"))
 );
 
 router.post("/", authorsCreateLimiter, async (req: Request, res: Response) => {
