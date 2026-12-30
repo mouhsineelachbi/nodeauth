@@ -1,5 +1,6 @@
 import express, { Request, Response } from "express";
 import path from "node:path";
+import rateLimit from "express-rate-limit";
 import Authors from "../models/authors";
 import BookTypes from "../models/bookTypes";
 import Users from "../models/users";
@@ -8,7 +9,15 @@ import { clientDist } from "../paths";
 
 const router = express.Router();
 
+const adminRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 router.use(requireAdmin);
+router.use(adminRateLimiter);
 
 export function isAdministratorEmail(email: string) {
   const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
