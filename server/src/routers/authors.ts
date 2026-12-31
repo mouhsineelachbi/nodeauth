@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import path from "node:path";
 import Authors from "../models/authors";
-import RateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import _ from "lodash";
 import { requireAuth } from "../middleware/auth";
 import BookTypes from "../models/bookTypes";
@@ -9,12 +9,12 @@ import { clientDist } from "../paths";
 
 const router = express.Router();
 
-const authorsSearchLimiter = RateLimit({
+const authorsSearchLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs for the authors index
 });
 
-const authorsCreateLimiter = RateLimit({
+const authorsCreateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 50, // limit each IP to 50 create attempts per windowMs
 });
