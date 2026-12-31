@@ -57,6 +57,41 @@ test("AuthorController.findAll escapes search text and returns book types", asyn
   });
 });
 
+test("AuthorController.findAll shows all authors to administrators", async () => {
+  let search: any;
+  replace(Authors, "find", async (where: any) => {
+    search = where;
+    return [{ id: "a1", name: "Alice" }, { id: "a2", name: "Bob" }];
+  });
+  replace(BookTypes, "find", async () => []);
+
+  const result = await new AuthorController().findAll(
+    req({ userId: "admin1", isAdmin: true }),
+  );
+
+  assert.deepEqual(search, {});
+  assert.equal(result.authors.length, 2);
+});
+
+test("AuthorController.findAll paginates authors", async () => {
+  replace(Authors, "find", async () => [
+    { id: "a1", name: "Alice" },
+    { id: "a2", name: "Bob" },
+    { id: "a3", name: "Carol" },
+  ]);
+  replace(BookTypes, "find", async () => []);
+
+  const result = await new AuthorController().findAll(
+    req({ userId: "admin1", isAdmin: true }),
+    undefined,
+    "2",
+    "1",
+  );
+
+  assert.deepEqual(result.authors, [{ id: "a2", name: "Bob" }]);
+  assert.deepEqual(result.pagination, { page: 2, limit: 1, total: 3, totalPages: 3 });
+});
+
 test("AuthorController.create validates name and book numbers", async () => {
   await expectHttp(
     () => new AuthorController().create(req({ userId: "u1" }), {}),

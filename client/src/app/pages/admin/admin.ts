@@ -16,18 +16,39 @@ export class AdminComponent {
   books = signal<any[]>([]);
   error = signal('');
   newType = '';
+  readonly pageSize = 10;
+  usersPage = signal(1);
+  authorsPage = signal(1);
+  booksPage = signal(1);
+  pagination = signal({
+    users: { page: 1, limit: 10, total: 0, totalPages: 1 },
+    authors: { page: 1, limit: 10, total: 0, totalPages: 1 },
+    books: { page: 1, limit: 10, total: 0, totalPages: 1 },
+  });
 
   constructor() {
     this.load();
   }
 
   load() {
-    this.http.get<any>('/api/admin').subscribe({
+    const params = new URLSearchParams({
+      usersPage: String(this.usersPage()),
+      authorsPage: String(this.authorsPage()),
+      booksPage: String(this.booksPage()),
+      limit: String(this.pageSize),
+    });
+    this.http.get<any>(`/api/admin?${params.toString()}`).subscribe({
       next: (data) => {
         this.users.set(data.users);
         this.authors.set(data.authors);
         this.bookTypes.set(data.bookTypes);
         this.books.set(data.books);
+        if (data.pagination) {
+          this.pagination.set(data.pagination);
+          this.usersPage.set(data.pagination.users.page);
+          this.authorsPage.set(data.pagination.authors.page);
+          this.booksPage.set(data.pagination.books.page);
+        }
       },
       error: (response) => {
         if (response.status === 401) window.location.href = '/login';
@@ -44,10 +65,22 @@ export class AdminComponent {
     });
   }
 
+  setPage(list: 'users' | 'authors' | 'books', page: number) {
+    if (list === 'users') this.usersPage.set(page);
+    else if (list === 'authors') this.authorsPage.set(page);
+    else this.booksPage.set(page);
+    this.load();
+  }
+
   toggleUser(user: any) {
-    this.postForm(`/admin/users/${user.id}/${user.blocked ? 'unblock' : 'block'}`).subscribe(() =>
-      this.load(),
-    );
+    this.postForm(`/admin/users/${user.id}/${user.blocked ? 'unblock' : 'block'}`).subscribe({
+      next: () => this.load(),
+      error: (response) => {
+        if (response.status === 401) window.location.href = '/login';
+        else if (response.status === 403) window.location.href = '/authors';
+        else this.error.set(response.error?.error || 'Unable to update the user.');
+      },
+    });
   }
   addType() {
     this.postForm('/admin/book-types', { name: this.newType }).subscribe(() => {

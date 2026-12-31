@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Param, Body, Req, Res, HttpException, HttpStatus } from "@nestjs/common";
+import { Controller, Get, Post, Param, Body, Req, Res, Query, HttpException, HttpStatus } from "@nestjs/common";
 import type { Request, Response } from "express";
 import Users from "../models/users";
 import Authors from "../models/authors";
@@ -28,7 +28,13 @@ export function isAdministratorEmail(email: string) {
 @Controller()
 export class AdminController {
   @Get(["admin", "api/admin"])
-  async index(@Req() req: Request) {
+  async index(
+    @Req() req: Request,
+    @Query("usersPage") usersPageValue?: string,
+    @Query("authorsPage") authorsPageValue?: string,
+    @Query("booksPage") booksPageValue?: string,
+    @Query("limit") limitValue?: string,
+  ) {
     requireAdmin(req);
     try {
       const [users, authors, bookTypes] = await Promise.all([Users.find(), Authors.find(), BookTypes.find()]);
@@ -40,7 +46,33 @@ export class AdminController {
           bookIndex,
         })),
       );
-      return { users, authors, books, bookTypes };
+      const paged = Boolean(usersPageValue || authorsPageValue || booksPageValue || limitValue);
+      if (!paged) return { users, authors, books, bookTypes };
+
+      const limit = Math.max(1, Math.min(100, Number.parseInt(limitValue || "10", 10) || 10));
+      const paginate = (items: any[], pageValue?: string) => {
+        const total = items.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        const page = Math.max(1, Math.min(totalPages, Number.parseInt(pageValue || "1", 10) || 1));
+        return {
+          items: items.slice((page - 1) * limit, page * limit),
+          pagination: { page, limit, total, totalPages },
+        };
+      };
+      const usersPage = paginate(users, usersPageValue);
+      const authorsPage = paginate(authors, authorsPageValue);
+      const booksPage = paginate(books, booksPageValue);
+      return {
+        users: usersPage.items,
+        authors: authorsPage.items,
+        books: booksPage.items,
+        bookTypes,
+        pagination: {
+          users: usersPage.pagination,
+          authors: authorsPage.pagination,
+          books: booksPage.pagination,
+        },
+      };
     } catch (error) {
       if (error instanceof HttpException) throw error;
       throw new HttpException({ error: "Unable to load administration data." }, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -51,13 +83,14 @@ export class AdminController {
   async blockUser(@Req() req: Request, @Res() res: Response, @Param("id") id: string) {
     requireAdmin(req);
     const user = await Users.findOne({ id });
-    if (user) {
-      if (isAdministratorEmail(user.email)) {
-        throw new HttpException({ error: "Administrator accounts cannot be blocked." }, HttpStatus.FORBIDDEN);
-      }
-      user.blocked = true;
-      await user.save();
+    if (!user) {
+      throw new HttpException({ error: "User not found." }, HttpStatus.NOT_FOUND);
     }
+    if (isAdministratorEmail(user.email)) {
+      throw new HttpException({ error: "Administrator accounts cannot be blocked." }, HttpStatus.FORBIDDEN);
+    }
+    user.blocked = true;
+    await user.save();
     return res.redirect("/admin");
   }
 
@@ -65,10 +98,11 @@ export class AdminController {
   async unblockUser(@Req() req: Request, @Res() res: Response, @Param("id") id: string) {
     requireAdmin(req);
     const user = await Users.findOne({ id });
-    if (user) {
-      user.blocked = false;
-      await user.save();
+    if (!user) {
+      throw new HttpException({ error: "User not found." }, HttpStatus.NOT_FOUND);
     }
+    user.blocked = false;
+    await user.save();
     return res.redirect("/admin");
   }
 

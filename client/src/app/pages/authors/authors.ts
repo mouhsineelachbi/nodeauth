@@ -16,15 +16,26 @@ export class AuthorsComponent {
   error = signal('');
   authorName = '';
   books: any[] = [{ name: '', number: '', type: '' }];
+  readonly pageSize = 9;
+  page = signal(1);
+  pagination = signal({ page: 1, limit: 9, total: 0, totalPages: 1 });
 
   constructor() {
     this.load();
   }
 
   load() {
-    this.http.get<any>('/api/authors').subscribe({
+    const params = new URLSearchParams({
+      page: String(this.page()),
+      limit: String(this.pageSize),
+    });
+    this.http.get<any>(`/api/authors?${params.toString()}`).subscribe({
       next: (data) => {
         this.authors.set(data.authors);
+        if (data.pagination) {
+          this.pagination.set(data.pagination);
+          this.page.set(data.pagination.page);
+        }
         this.bookTypes.set(
           data.bookTypes.length
             ? data.bookTypes
@@ -51,6 +62,11 @@ export class AuthorsComponent {
 
   addBook() {
     this.books.push({ name: '', number: '', type: '' });
+  }
+
+  setPage(page: number) {
+    this.page.set(page);
+    this.load();
   }
 
   create() {

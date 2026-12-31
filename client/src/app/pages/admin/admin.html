@@ -29,6 +29,14 @@
       </tbody>
     </table>
   </div>
+  <div class="mt-4 flex items-center justify-between gap-3 text-sm text-slate-400">
+    <span>{{ pagination().users.total }} users</span>
+    <div class="flex items-center gap-2">
+      <button class="btn-secondary rounded-lg px-3 py-2 text-xs font-bold" type="button" [disabled]="pagination().users.page <= 1" (click)="setPage('users', pagination().users.page - 1)">Previous</button>
+      <span class="px-1">Page {{ pagination().users.page }} / {{ pagination().users.totalPages }}</span>
+      <button class="btn-secondary rounded-lg px-3 py-2 text-xs font-bold" type="button" [disabled]="pagination().users.page >= pagination().users.totalPages" (click)="setPage('users', pagination().users.page + 1)">Next</button>
+    </div>
+  </div>
 </div>
 
 <div class="grid gap-6 lg:grid-cols-2">
@@ -41,6 +49,14 @@
         <button class="btn-danger rounded-lg px-3 text-xs font-bold" type="button" (click)="deleteAuthor(author)">Delete</button>
       </div>
     }
+    <div class="mt-4 flex items-center justify-between gap-3 text-sm text-slate-400">
+      <span>{{ pagination().authors.total }} authors</span>
+      <div class="flex items-center gap-2">
+        <button class="btn-secondary rounded-lg px-3 py-2 text-xs font-bold" type="button" [disabled]="pagination().authors.page <= 1" (click)="setPage('authors', pagination().authors.page - 1)">Previous</button>
+        <span class="px-1">{{ pagination().authors.page }} / {{ pagination().authors.totalPages }}</span>
+        <button class="btn-secondary rounded-lg px-3 py-2 text-xs font-bold" type="button" [disabled]="pagination().authors.page >= pagination().authors.totalPages" (click)="setPage('authors', pagination().authors.page + 1)">Next</button>
+      </div>
+    </div>
   </div>
 
   <div class="rounded-3xl border border-white/8 bg-night-900 p-6">
@@ -84,5 +100,13 @@
         }
       </tbody>
     </table>
+  </div>
+  <div class="mt-4 flex items-center justify-between gap-3 text-sm text-slate-400">
+    <span>{{ pagination().books.total }} books</span>
+    <div class="flex items-center gap-2">
+      <button class="btn-secondary rounded-lg px-3 py-2 text-xs font-bold" type="button" [disabled]="pagination().books.page <= 1" (click)="setPage('books', pagination().books.page - 1)">Previous</button>
+      <span class="px-1">Page {{ pagination().books.page }} / {{ pagination().books.totalPages }}</span>
+      <button class="btn-secondary rounded-lg px-3 py-2 text-xs font-bold" type="button" [disabled]="pagination().books.page >= pagination().books.totalPages" (click)="setPage('books', pagination().books.page + 1)">Next</button>
+    </div>
   </div>
 </div>

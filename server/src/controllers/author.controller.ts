@@ -7,6 +7,15 @@ function userId(req: Request) {
   return (req.session as any)?.userId;
 }
 
+function isAdmin(req: Request) {
+  const session = req.session as any;
+  const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  return Boolean(
+    session?.isAdmin ||
+    (adminEmail && String(session?.user?.email || "").trim().toLowerCase() === adminEmail),
+  );
+}
+
 function fail(status: number, error: string): never {
   throw new HttpException({ error }, status);
 }
@@ -14,16 +23,33 @@ function fail(status: number, error: string): never {
 @Controller("api/authors")
 export class AuthorController {
   @Get()
-  async findAll(@Req() req: Request, @Query("name") name?: string) {
+  async findAll(
+    @Req() req: Request,
+    @Query("name") name?: string,
+    @Query("page") pageValue?: string,
+    @Query("limit") limitValue?: string,
+  ) {
     if (!userId(req)) fail(HttpStatus.UNAUTHORIZED, "Authentication required.");
     try {
-      const search: any = { ownerId: userId(req) };
+      const search: any = {};
+      if (!isAdmin(req)) search.ownerId = userId(req);
       if (name) {
         search.name = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
       }
       const authors = await Authors.find(search);
       const configuredTypes = await BookTypes.find().catch(() => []);
-      return { authors, bookTypes: configuredTypes.map((bookType) => bookType.name) };
+      const bookTypes = configuredTypes.map((bookType) => bookType.name);
+      if (!pageValue && !limitValue) return { authors, bookTypes };
+
+      const limit = Math.max(1, Math.min(100, Number.parseInt(limitValue || "10", 10) || 10));
+      const total = authors.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      const page = Math.max(1, Math.min(totalPages, Number.parseInt(pageValue || "1", 10) || 1));
+      return {
+        authors: authors.slice((page - 1) * limit, page * limit),
+        bookTypes,
+        pagination: { page, limit, total, totalPages },
+      };
     } catch {
       fail(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to load authors.");
     }

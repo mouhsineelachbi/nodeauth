@@ -78,6 +78,32 @@ test("AdminController.index builds flat book records", async () => {
   }]);
 });
 
+test("AdminController.index paginates users, authors, and books", async () => {
+  replace(Users, "find", async () => [
+    { id: "u1" }, { id: "u2" }, { id: "u3" },
+  ]);
+  replace(Authors, "find", async () => [
+    { id: "a1", name: "Alice", books: [{ name: "One" }] },
+    { id: "a2", name: "Bob", books: [{ name: "Two" }] },
+  ]);
+  replace(BookTypes, "find", async () => []);
+
+  const result = await new AdminController().index(
+    req({ userId: "u1", isAdmin: true }),
+    "2",
+    "1",
+    "1",
+    "1",
+  );
+
+  assert.deepEqual(result.users, [{ id: "u2" }]);
+  assert.deepEqual(result.authors, [{ id: "a1", name: "Alice", books: [{ name: "One" }] }]);
+  assert.equal(result.books.length, 1);
+  assert.equal(result.pagination.users.total, 3);
+  assert.equal(result.pagination.authors.totalPages, 2);
+  assert.equal(result.pagination.books.total, 2);
+});
+
 test("AdminController.blockUser protects administrator accounts", async () => {
   replace(Users, "findOne", async () => new Users({ id: "u1", email: "admin@example.com" }));
   await expectHttp(
@@ -88,5 +114,51 @@ test("AdminController.blockUser protects administrator accounts", async () => {
     ),
     HttpStatus.FORBIDDEN,
     "Administrator accounts cannot be blocked.",
+  );
+});
+
+test("AdminController.blockUser fetches and blocks a user", async () => {
+  let searchedId: string | undefined;
+  const user = new Users({ id: "u1", email: "user@example.com", blocked: false });
+  user.save = async () => user;
+  replace(Users, "findOne", async (search: any) => {
+    searchedId = search.id;
+    return user;
+  });
+
+  await new AdminController().blockUser(
+    req({ userId: "u1", isAdmin: true }),
+    res(),
+    "u1",
+  );
+
+  assert.equal(searchedId, "u1");
+  assert.equal(user.blocked, true);
+});
+
+test("AdminController.unblockUser fetches and unblocks a user", async () => {
+  const user = new Users({ id: "u1", email: "user@example.com", blocked: true });
+  user.save = async () => user;
+  replace(Users, "findOne", async () => user);
+
+  await new AdminController().unblockUser(
+    req({ userId: "u1", isAdmin: true }),
+    res(),
+    "u1",
+  );
+
+  assert.equal(user.blocked, false);
+});
+
+test("AdminController returns not found when a block target does not exist", async () => {
+  replace(Users, "findOne", async () => null);
+  await expectHttp(
+    () => new AdminController().blockUser(
+      req({ userId: "u1", isAdmin: true }),
+      res(),
+      "missing",
+    ),
+    HttpStatus.NOT_FOUND,
+    "User not found.",
   );
 });
