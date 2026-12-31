@@ -1,8 +1,17 @@
 import { Module } from "@nestjs/common";
-import { AppController } from "./app.controller";
-import { AdminController } from "./admin.controller";
+import { AppController } from "./controllers/app.controller";
+import { AdminController } from "./controllers/admin.controller";
+import { AuthorController } from "./controllers/author.controller";
+import { BookController } from "./controllers/book.controller";
+import { BookTypeController } from "./controllers/book-type.controller";
 
 @Module({
-  controllers: [AppController, AdminController],
+  controllers: [
+    AppController,
+    AuthorController,
+    BookController,
+    BookTypeController,
+    AdminController,
+  ],
 })
 export class AppModule {}

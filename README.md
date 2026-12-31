@@ -41,8 +41,7 @@ It includes session-based login and signup, profile management, protected author
 │   └── src/
 │       ├── models/         # User, author, and book-type models
 │       ├── database/       # TypeORM data source configuration
-│       ├── app.controller.ts
-│       ├── admin.controller.ts
+│       ├── controllers/    # App, author, book, book-type, and admin controllers
 │       ├── app.module.ts
 │       └── main.ts         # Nest application entry point
 ├── docker-compose.yml      # Application and MongoDB services

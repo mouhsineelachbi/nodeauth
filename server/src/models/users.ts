@@ -1,15 +1,26 @@
 import bcrypt from "bcryptjs";
 import { ObjectId } from "mongodb";
-import { dataSource } from "../database/data-source";
+import { Column, Entity } from "typeorm";
+import { dataSource } from "../database/connection";
+import { PrimaryIdColumn } from "../database/entity-id";
 
+@Entity("users")
 export default class Users {
+  @PrimaryIdColumn()
   id: any;
+  @Column({ type: "varchar", length: 255 })
   name: string;
+  @Column({ type: "varchar", length: 64, nullable: true, unique: true })
   username: string;
+  @Column({ type: "varchar", length: 255, unique: true })
   email: string;
+  @Column({ type: "varchar", length: 255 })
   passwordHash: string;
+  @Column({ type: "varchar", length: 2048, nullable: true })
   avatarUrl: string;
+  @Column({ type: "varchar", length: 64, nullable: true })
   timezone: string;
+  @Column({ type: "boolean", nullable: false, default: false })
   blocked: boolean;
 
   constructor(data: any = {}) {
@@ -25,7 +36,7 @@ export default class Users {
 
   static async findOne(search: any = {}) {
     const isMongo = dataSource.options.type === "mongodb";
-    const repository: any = isMongo ? dataSource.getMongoRepository("User") : dataSource.getRepository("User");
+    const repository: any = isMongo ? dataSource.getMongoRepository(Users) : dataSource.getRepository(Users);
     const where = { ...search };
     if (isMongo && search.id && ObjectId.isValid(String(search.id))) {
       where._id = new ObjectId(String(search.id));
@@ -37,21 +48,21 @@ export default class Users {
 
   static async find(search: any = {}) {
     const isMongo = dataSource.options.type === "mongodb";
-    const repository: any = isMongo ? dataSource.getMongoRepository("User") : dataSource.getRepository("User");
+    const repository: any = isMongo ? dataSource.getMongoRepository(Users) : dataSource.getRepository(Users);
     const users = await repository.find(isMongo ? { where: search } : { where: search });
     return users.map((user: any) => new Users(user));
   }
 
   static async create(data: any = {}) {
     const isMongo = dataSource.options.type === "mongodb";
-    const repository: any = isMongo ? dataSource.getMongoRepository("User") : dataSource.getRepository("User");
+    const repository: any = isMongo ? dataSource.getMongoRepository(Users) : dataSource.getRepository(Users);
     const saved = await repository.save(new Users(data));
     return new Users(saved);
   }
 
   async save() {
     const isMongo = dataSource.options.type === "mongodb";
-    const repository: any = isMongo ? dataSource.getMongoRepository("User") : dataSource.getRepository("User");
+    const repository: any = isMongo ? dataSource.getMongoRepository(Users) : dataSource.getRepository(Users);
     const saved = await repository.save({
       id: this.id,
       name: this.name,
@@ -68,7 +79,7 @@ export default class Users {
 
   async remove() {
     const isMongo = dataSource.options.type === "mongodb";
-    const repository: any = isMongo ? dataSource.getMongoRepository("User") : dataSource.getRepository("User");
+    const repository: any = isMongo ? dataSource.getMongoRepository(Users) : dataSource.getRepository(Users);
     await repository.delete(this.id);
   }
 

@@ -4,18 +4,15 @@ import {
   Post,
   Delete,
   Body,
-  Query,
   Req,
   Res,
   HttpException,
   HttpStatus,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { clientDist } from "./paths";
+import { clientDist } from "../paths";
 import bcrypt from "bcryptjs";
-import Users from "./models/users";
-import Authors from "./models/authors";
-import BookTypes from "./models/book-types";
+import Users from "../models/users";
 
 const timezones = [
   "UTC", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles",
@@ -156,48 +153,6 @@ export class AppController {
     }
   }
 
-  @Get("api/authors")
-  async getAuthors(@Req() req: Request, @Query("name") name?: string) {
-    if (!userId(req)) fail(HttpStatus.UNAUTHORIZED, "Authentication required.");
-    try {
-      const search: any = { ownerId: userId(req) };
-      if (name) search.name = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-      const authors = await Authors.find(search);
-      const configuredTypes = await BookTypes.find().catch(() => []);
-      return { authors, bookTypes: configuredTypes.map((bookType) => bookType.name) };
-    } catch {
-      fail(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to load authors.");
-    }
-  }
-
-  @Post("api/authors")
-  async createAuthor(@Req() req: Request, @Body() body: any) {
-    if (!userId(req)) fail(HttpStatus.UNAUTHORIZED, "Authentication required.");
-    const name = String(body.name || "").trim();
-    if (!name) fail(HttpStatus.BAD_REQUEST, "Author name is required.");
-    const rawBooks = Array.isArray(body.books) ? body.books : [];
-    const books = rawBooks.map((book: any) => ({
-      name: String(book.name || "").trim(),
-      number: String(book.number || "").trim(),
-      type: String(book.type || "").trim(),
-      publicationDate: String(book.publicationDate || "").trim(),
-      coverImageUrl: String(book.coverImageUrl || "").trim(),
-    })).filter((book) => book.name || book.number);
-    if (books.some((book) => !book.name || !/^\d+$/.test(book.number) || Number(book.number) < 1)) {
-      fail(HttpStatus.BAD_REQUEST, "Every book must have a name and number.");
-    }
-    try {
-      const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const existing = await Authors.findOne({ ownerId: userId(req), name: new RegExp(`^${escapedName}$`, "i") });
-      if (existing) fail(HttpStatus.CONFLICT, "You already have an author with that name.");
-      await new Authors({ name, ownerId: userId(req), books }).save();
-      throw new HttpException({ success: true }, HttpStatus.CREATED);
-    } catch (error) {
-      if (error instanceof HttpException) throw error;
-      fail(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to create author.");
-    }
-  }
-
   @Get("api/profile")
   async getProfile(@Req() req: Request) {
     if (!userId(req)) fail(HttpStatus.UNAUTHORIZED, "Authentication required.");
@@ -239,26 +194,4 @@ export class AppController {
     }
   }
 
-  @Get("api/admin")
-  async getAdmin(@Req() req: Request) {
-    const session = req.session as any;
-    if (!session?.userId) fail(HttpStatus.UNAUTHORIZED, "Authentication required.");
-    const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-    const isAdmin = Boolean(session.isAdmin || (adminEmail && String(session.user?.email || "").trim().toLowerCase() === adminEmail));
-    if (!isAdmin) fail(HttpStatus.FORBIDDEN, "Administrator access required.");
-    try {
-      const [users, authors, bookTypes] = await Promise.all([Users.find(), Authors.find(), BookTypes.find()]);
-      const books = authors.flatMap((author) =>
-        (author.books || []).map((book, bookIndex) => ({
-          ...book,
-          authorName: author.name,
-          authorId: String(author.id),
-          bookIndex,
-        })),
-      );
-      return { users, authors, books, bookTypes };
-    } catch {
-      fail(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to load administration data.");
-    }
-  }
 }

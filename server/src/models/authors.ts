@@ -1,6 +1,7 @@
-import { ILike } from "typeorm";
+import { Column, Entity, ILike } from "typeorm";
 import { ObjectId } from "mongodb";
-import { dataSource } from "../database/data-source";
+import { dataSource } from "../database/connection";
+import { PrimaryIdColumn } from "../database/entity-id";
 
 export interface Book {
   name: string;
@@ -10,10 +11,15 @@ export interface Book {
   coverImageUrl: string;
 }
 
+@Entity("authors")
 export default class Authors {
+  @PrimaryIdColumn()
   id: any;
+  @Column({ type: "varchar", length: 255 })
   name: string;
+  @Column({ type: "varchar", length: 64, nullable: true })
   ownerId: any;
+  @Column({ type: "simple-json", nullable: true })
   books: Book[];
 
   constructor(data: any = {}) {
@@ -33,7 +39,7 @@ export default class Authors {
 
   static async find(search: any = {}) {
     if (dataSource.options.type === "mongodb") {
-      const repository: any = dataSource.getMongoRepository("Author");
+      const repository: any = dataSource.getMongoRepository(Authors);
       const where: any = {};
       if (search.name instanceof RegExp) where.name = search.name;
       if (search.ownerId) {
@@ -43,7 +49,7 @@ export default class Authors {
       const authors = await repository.find(where);
       return authors.map((author: any) => new Authors(author));
     }
-    const repository: any = dataSource.getRepository("Author");
+    const repository: any = dataSource.getRepository(Authors);
     const options: any = {};
     if (search.name instanceof RegExp) {
       const name = search.name.source.replace(/^\^|\$$/g, "").replace(/\\([.*+?^${}()|[\]\\])/g, "$1");
@@ -55,7 +61,7 @@ export default class Authors {
 
   static async findOne(search: any = {}) {
     if (dataSource.options.type === "mongodb") {
-      const repository: any = dataSource.getMongoRepository("Author");
+      const repository: any = dataSource.getMongoRepository(Authors);
       const where: any = { ...search };
       if (search.id && ObjectId.isValid(String(search.id))) {
         where._id = new ObjectId(String(search.id));
@@ -68,7 +74,7 @@ export default class Authors {
       const author = await repository.findOne({ where });
       return author ? new Authors(author) : null;
     }
-    const repository: any = dataSource.getRepository("Author");
+    const repository: any = dataSource.getRepository(Authors);
     const where = { ...search };
     if (where.name instanceof RegExp) where.name = where.name.source.replace(/^\^|\$$/g, "");
     const author = await repository.findOne({ where });
@@ -77,7 +83,7 @@ export default class Authors {
 
   async save() {
     if (dataSource.options.type === "mongodb") {
-      const repository: any = dataSource.getMongoRepository("Author");
+      const repository: any = dataSource.getMongoRepository(Authors);
       const ownerId = String(this.ownerId || "");
       const saved = await repository.save({
         id: this.id,
@@ -88,7 +94,7 @@ export default class Authors {
       this.id = saved.id;
       return this;
     }
-    const repository: any = dataSource.getRepository("Author");
+    const repository: any = dataSource.getRepository(Authors);
     const saved = await repository.save({ id: this.id || undefined, name: this.name, ownerId: this.ownerId, books: this.books });
     this.id = saved.id;
     return this;
@@ -96,8 +102,8 @@ export default class Authors {
 
   async remove() {
     const repository: any = dataSource.options.type === "mongodb"
-      ? dataSource.getMongoRepository("Author")
-      : dataSource.getRepository("Author");
+      ? dataSource.getMongoRepository(Authors)
+      : dataSource.getRepository(Authors);
     await repository.delete(this.id);
   }
 }
