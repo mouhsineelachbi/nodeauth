@@ -40,11 +40,11 @@ It includes session-based login and signup, profile management, protected author
 │   ├── Dockerfile          # Combined server and Angular production image
 │   └── src/
 │       ├── models/         # User, author, and book-type models
-│       ├── orm/            # TypeORM data source configuration
-│       ├── routers/        # Authentication, author, and admin routes
-│       ├── middleware/     # Authentication middleware
-│       ├── test/           # Server tests
-│   └── src/                # Nest modules, controllers, and models
+│       ├── database/       # TypeORM data source configuration
+│       ├── app.controller.ts
+│       ├── admin.controller.ts
+│       ├── app.module.ts
+│       └── main.ts         # Nest application entry point
 ├── docker-compose.yml      # Application and MongoDB services
 ├── docker-compose.databases.yml
 └── .github/workflows/      # Client and server CI workflows
@@ -147,7 +147,7 @@ npm ci --prefix client
 ### 4. Start the backend
 
 ```bash
-npm run devStart --prefix server
+npm run start:dev --prefix server
 ```
 
 The API and the built Angular application are available at `http://localhost:3000` when the client build exists.
@@ -195,7 +195,7 @@ The script does not remove existing records.
 Build and test the server:
 
 ```bash
-npm run build:server --prefix server
+npm run build --prefix server
 npm test --prefix server
 ```
 
