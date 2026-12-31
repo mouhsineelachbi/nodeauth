@@ -15,18 +15,18 @@
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "body-parser": "^1.20.9",
+    "body-parser": "^2.4.0",
     "connect-mongo": "^6.0.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "lodash": "^4.17.23",
-    "mongodb": "^7.10.1",
+    "mongodb": "^7.0.0",
     "mssql": "^12.8.9",
     "oracledb": "^26.2.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "typeorm": "0.3.31"
+    "typeorm": "1.1.4"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
