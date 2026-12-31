@@ -21,7 +21,7 @@
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "lodash": "^4.17.23",
-    "mongodb": "^8.0.0",
+    "mongodb": "^7.0.0",
     "mssql": "^12.8.9",
     "oracledb": "^26.2.0",
     "pg": "^8.23.1",
