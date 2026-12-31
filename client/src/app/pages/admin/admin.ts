@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
   standalone: true,
   imports: [FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './admin.html',
 })
 export class AdminComponent {
@@ -16,7 +17,9 @@ export class AdminComponent {
   error = signal('');
   newType = '';
 
-  constructor() { this.load(); }
+  constructor() {
+    this.load();
+  }
 
   load() {
     this.http.get<any>('/api/admin').subscribe({
@@ -30,7 +33,7 @@ export class AdminComponent {
         if (response.status === 401) window.location.href = '/login';
         else if (response.status === 403) window.location.href = '/authors';
         else this.error.set(response.error?.error || 'Unable to load administration data.');
-      }
+      },
     });
   }
 
@@ -42,10 +45,15 @@ export class AdminComponent {
   }
 
   toggleUser(user: any) {
-    this.postForm(`/admin/users/${user.id}/${user.blocked ? 'unblock' : 'block'}`).subscribe(() => this.load());
+    this.postForm(`/admin/users/${user.id}/${user.blocked ? 'unblock' : 'block'}`).subscribe(() =>
+      this.load(),
+    );
   }
   addType() {
-    this.postForm('/admin/book-types', { name: this.newType }).subscribe(() => { this.newType = ''; this.load(); });
+    this.postForm('/admin/book-types', { name: this.newType }).subscribe(() => {
+      this.newType = '';
+      this.load();
+    });
   }
   updateType(type: any) {
     this.postForm(`/admin/book-types/${type.id}`, { name: type.name }).subscribe(() => this.load());
@@ -54,7 +62,9 @@ export class AdminComponent {
     this.postForm(`/admin/book-types/${type.id}/delete`).subscribe(() => this.load());
   }
   updateAuthor(author: any) {
-    this.postForm(`/admin/authors/${author.id}`, { name: author.name }).subscribe(() => this.load());
+    this.postForm(`/admin/authors/${author.id}`, { name: author.name }).subscribe(() =>
+      this.load(),
+    );
   }
   deleteAuthor(author: any) {
     this.postForm(`/admin/authors/${author.id}/delete`).subscribe(() => this.load());
@@ -69,6 +79,8 @@ export class AdminComponent {
     }).subscribe(() => this.load());
   }
   deleteBook(book: any) {
-    this.postForm(`/admin/authors/${book.authorId}/books/${book.bookIndex}/delete`).subscribe(() => this.load());
+    this.postForm(`/admin/authors/${book.authorId}/books/${book.bookIndex}/delete`).subscribe(() =>
+      this.load(),
+    );
   }
 }

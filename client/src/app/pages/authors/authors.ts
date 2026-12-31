@@ -1,10 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
   standalone: true,
   imports: [FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './authors.html',
 })
 export class AuthorsComponent {
@@ -16,22 +17,41 @@ export class AuthorsComponent {
   authorName = '';
   books: any[] = [{ name: '', number: '', type: '' }];
 
-  constructor() { this.load(); }
+  constructor() {
+    this.load();
+  }
 
   load() {
     this.http.get<any>('/api/authors').subscribe({
       next: (data) => {
         this.authors.set(data.authors);
-        this.bookTypes.set(data.bookTypes.length ? data.bookTypes : ['Fiction','Non-fiction','Biography','Fantasy','Science Fiction','Mystery','Romance','History','Poetry','Other']);
+        this.bookTypes.set(
+          data.bookTypes.length
+            ? data.bookTypes
+            : [
+                'Fiction',
+                'Non-fiction',
+                'Biography',
+                'Fantasy',
+                'Science Fiction',
+                'Mystery',
+                'Romance',
+                'History',
+                'Poetry',
+                'Other',
+              ],
+        );
       },
       error: (response) => {
         if (response.status === 401) window.location.href = '/login';
         else this.error.set(response.error?.error || 'Unable to load authors.');
-      }
+      },
     });
   }
 
-  addBook() { this.books.push({ name: '', number: '', type: '' }); }
+  addBook() {
+    this.books.push({ name: '', number: '', type: '' });
+  }
 
   create() {
     this.error.set('');
@@ -42,7 +62,7 @@ export class AuthorsComponent {
         this.showCreate.set(false);
         this.load();
       },
-      error: (response) => this.error.set(response.error?.error || 'Unable to create author.')
+      error: (response) => this.error.set(response.error?.error || 'Unable to create author.'),
     });
   }
 }
