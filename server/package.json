@@ -23,7 +23,7 @@
     "lodash": "^4.17.23",
     "mongodb": "^7.10.1",
     "mssql": "^12.8.9",
-    "oracledb": "^6.10.0",
+    "oracledb": "^26.2.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "typeorm": "0.3.31"
