@@ -1,6 +1,6 @@
 # NodeAuth
 
-NodeAuth is a full-stack authentication and author-management application built with Angular, Express, and TypeORM.
+NodeAuth is a full-stack authentication and author-management application built with Angular, NestJS, and TypeORM.
 
 It includes session-based login and signup, profile management, protected author and book records, an administrator dashboard, account blocking, and support for MongoDB, PostgreSQL, SQL Server, and Oracle databases.
 
@@ -13,7 +13,7 @@ It includes session-based login and signup, profile management, protected author
 - Administrator tools for managing users, authors, books, and book types
 - MongoDB-backed sessions in production
 - Docker and Docker Compose support
-- Angular and Express automated test suites
+- Angular and NestJS automated test suites
 - GitHub Actions CI for the client and server
 
 ## Technology Stack
@@ -21,7 +21,7 @@ It includes session-based login and signup, profile management, protected author
 | Area | Technology |
 | --- | --- |
 | Frontend | Angular 21, TypeScript, RxJS |
-| Backend | Node.js, Express, TypeScript |
+| Backend | Node.js, NestJS, TypeScript |
 | Authentication | express-session, bcryptjs |
 | Database | TypeORM with MongoDB, PostgreSQL, SQL Server, or Oracle |
 | Styling | CSS |
@@ -36,7 +36,7 @@ It includes session-based login and signup, profile management, protected author
 │   ├── src/app/            # Components, pages, routes, and application configuration
 │   ├── public/             # Public static assets
 │   └── Dockerfile          # Angular production image served by Nginx
-├── server/                 # Express/TypeORM backend
+├── server/                 # NestJS/TypeORM backend
 │   ├── Dockerfile          # Combined server and Angular production image
 │   └── src/
 │       ├── models/         # User, author, and book-type models
@@ -44,7 +44,7 @@ It includes session-based login and signup, profile management, protected author
 │       ├── routers/        # Authentication, author, and admin routes
 │       ├── middleware/     # Authentication middleware
 │       ├── test/           # Server tests
-│       └── server.ts       # Application entry point
+│   └── src/                # Nest modules, controllers, and models
 ├── docker-compose.yml      # Application and MongoDB services
 ├── docker-compose.databases.yml
 └── .github/workflows/      # Client and server CI workflows
@@ -59,7 +59,7 @@ It includes session-based login and signup, profile management, protected author
 
 ## Quick Start with Docker
 
-The default Compose setup runs MongoDB, the Express server, and the Angular client.
+The default Compose setup runs MongoDB, the NestJS server, and the Angular client.
 
 ```bash
 docker compose up --build
@@ -168,7 +168,7 @@ Open `http://localhost:4200`.
 | --- | --- | --- | --- |
 | `DB_TYPE` | Yes | `mongodb` | Database type: `mongodb`, `postgres`, `mssql`, or `oracle` |
 | `DATABASE_URL` | Yes | None | TypeORM database connection URL |
-| `PORT` | No | `3000` | Express server port |
+| `PORT` | No | `3000` | NestJS server port |
 | `SESSION_SECRET` | Production | development secret | Secret used to sign session cookies |
 | `ADMIN_EMAIL` | No | None | Email address granted administrator access |
 | `COOKIE_SECURE` | No | `false` | Set to `true` when serving cookies over HTTPS |
@@ -221,7 +221,7 @@ docker build -f server/Dockerfile -t nodeauth .
 docker run --env-file .env -p 3000:3000 nodeauth
 ```
 
-The combined image builds the Angular application, installs the server dependencies, compiles the TypeScript server, and serves the Angular SPA through Express.
+The combined image builds the Angular application, installs the server dependencies, compiles the TypeScript server, and serves the Angular SPA through NestJS.
 
 For a frontend-only container setup, the client image uses Nginx and proxies API and admin routes to the `app` service:
 
