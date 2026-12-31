@@ -6,8 +6,21 @@
       </span>
       MY<span class="text-neon-cyan">LIBRARY</span>
     </a>
-  <button class="grid h-10 w-10 place-items-center rounded-xl border border-white/10 text-slate-300 md:hidden" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle navigation">
+  <button class="btn-icon grid h-10 w-10 place-items-center rounded-xl md:hidden" type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle navigation">
     <span class="text-xl">=</span>
+  </button>
+  <button
+    class="btn-icon grid h-10 w-10 place-items-center rounded-xl"
+    type="button"
+    (click)="toggleTheme()"
+    [attr.aria-label]="theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    [attr.title]="theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+  >
+    @if (theme() === 'dark') {
+      <span aria-hidden="true">☀</span>
+    } @else {
+      <span aria-hidden="true">☾</span>
+    }
   </button>
   <nav class="hidden items-center gap-1 md:flex" [class.flex]="menuOpen()" [class.absolute]="menuOpen()" [class.left-5]="menuOpen()" [class.right-5]="menuOpen()" [class.top-20]="menuOpen()" [class.rounded-2xl]="menuOpen()" [class.border]="menuOpen()" [class.border-white/10]="menuOpen()" [class.bg-night-900]="menuOpen()" [class.p-2]="menuOpen()" [class.flex-col]="menuOpen()" [class.items-stretch]="menuOpen()">
     @if (session()?.authenticated) {
@@ -16,7 +29,7 @@
         <a class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white" routerLink="/admin" (click)="menuOpen.set(false)">Administration</a>
       }
       <a class="rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white" routerLink="/profile" (click)="menuOpen.set(false)">Profile</a>
-      <button class="ml-2 rounded-lg border border-white/10 px-3 py-2 text-sm font-semibold text-slate-300 transition hover:border-neon-pink/30 hover:text-neon-pink" type="button" (click)="logout()">Sign out</button>
+      <button class="btn-secondary ml-2 rounded-lg px-3 py-2 text-sm font-semibold" type="button" (click)="logout()">Sign out</button>
     } @else {
       <a class="rounded-lg border border-neon-cyan/25 bg-neon-cyan/10 px-4 py-2 text-sm font-bold text-neon-cyan" routerLink="/login" (click)="menuOpen.set(false)">Sign in</a>
     }

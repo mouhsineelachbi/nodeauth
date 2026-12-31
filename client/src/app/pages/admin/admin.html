@@ -19,7 +19,7 @@
               @if (user.isAdmin) {
                 <span class="text-xs text-slate-500">Protected</span>
               } @else {
-                <button class="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-slate-300 hover:border-neon-violet/30 hover:text-neon-violet" type="button" (click)="toggleUser(user)">
+                <button class="btn-secondary rounded-lg px-3 py-2 text-xs font-bold" type="button" (click)="toggleUser(user)">
                   {{ user.blocked ? 'Unblock' : 'Block' }}
                 </button>
               }
@@ -37,8 +37,8 @@
     @for (author of authors(); track author.id) {
       <div class="mb-3 flex gap-2">
         <input class="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-white outline-none focus:border-neon-violet/50" [(ngModel)]="author.name" [name]="'author'+author.id">
-        <button class="rounded-lg border border-neon-violet/20 px-3 text-xs font-bold text-neon-violet" type="button" (click)="updateAuthor(author)">Update</button>
-        <button class="rounded-lg border border-red-400/20 px-3 text-xs font-bold text-red-300" type="button" (click)="deleteAuthor(author)">Delete</button>
+        <button class="btn-violet rounded-lg px-3 text-xs font-bold" type="button" (click)="updateAuthor(author)">Update</button>
+        <button class="btn-danger rounded-lg px-3 text-xs font-bold" type="button" (click)="deleteAuthor(author)">Delete</button>
       </div>
     }
   </div>
@@ -47,13 +47,13 @@
     <h2 class="mb-5 text-xl font-black">Book types</h2>
     <form class="mb-4 flex gap-2" (ngSubmit)="addType()">
       <input class="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-neon-cyan/50" [(ngModel)]="newType" name="newType" placeholder="New book type" required>
-      <button class="rounded-xl bg-neon-cyan px-4 text-xs font-black text-night-950" type="submit">Add</button>
+      <button class="btn-primary rounded-xl px-4 text-xs font-black" type="submit">Add</button>
     </form>
     @for (type of bookTypes(); track type.id) {
       <div class="mb-3 flex gap-2">
         <input class="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-white outline-none focus:border-neon-cyan/50" [(ngModel)]="type.name" [name]="'type'+type.id">
-        <button class="rounded-lg border border-neon-cyan/20 px-3 text-xs font-bold text-neon-cyan" type="button" (click)="updateType(type)">Update</button>
-        <button class="rounded-lg border border-red-400/20 px-3 text-xs font-bold text-red-300" type="button" (click)="deleteType(type)">Delete</button>
+        <button class="btn-secondary rounded-lg px-3 text-xs font-bold" type="button" (click)="updateType(type)">Update</button>
+        <button class="btn-danger rounded-lg px-3 text-xs font-bold" type="button" (click)="deleteType(type)">Delete</button>
       </div>
     }
   </div>
@@ -77,8 +77,8 @@
             </td>
             <td class="px-3 py-3">{{ book.authorName }}</td>
             <td class="px-3 py-3 text-right">
-              <button class="mr-2 rounded-lg border border-neon-violet/20 px-3 py-2 text-xs font-bold text-neon-violet" type="button" (click)="updateBook(book)">Update</button>
-              <button class="rounded-lg border border-red-400/20 px-3 py-2 text-xs font-bold text-red-300" type="button" (click)="deleteBook(book)">Delete</button>
+              <button class="btn-violet mr-2 rounded-lg px-3 py-2 text-xs font-bold" type="button" (click)="updateBook(book)">Update</button>
+              <button class="btn-danger rounded-lg px-3 py-2 text-xs font-bold" type="button" (click)="deleteBook(book)">Delete</button>
             </td>
           </tr>
         }

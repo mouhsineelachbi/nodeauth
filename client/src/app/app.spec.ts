@@ -7,6 +7,8 @@ import { routes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
@@ -35,5 +37,24 @@ describe('App', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand')?.textContent).toContain('MYLIBRARY');
+  });
+
+  it('should toggle and persist theme mode', async () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/session').flush({ authenticated: false, user: null, isAdmin: false });
+    await fixture.whenStable();
+
+    const initialTheme = document.documentElement.dataset['theme'];
+    fixture.componentInstance['toggleTheme']();
+    await fixture.whenStable();
+
+    const nextTheme = initialTheme === 'dark' ? 'light' : 'dark';
+    if (document.documentElement.dataset['theme'] !== nextTheme) {
+      throw new Error('Theme mode was not applied');
+    }
+    if (localStorage.getItem('theme') !== nextTheme) {
+      throw new Error('Theme mode was not persisted');
+    }
   });
 });
