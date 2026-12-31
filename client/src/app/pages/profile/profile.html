@@ -1,26 +1,27 @@
-<div class="card" style="max-width: 720px; margin: 0 auto;">
-  <h1>Profile</h1>
-  @if (error()) { <p class="error">{{ error() }}</p> }
-  @if (success()) { <p class="success">{{ success() }}</p> }
+<div class="mx-auto max-w-2xl rounded-3xl border border-white/8 bg-night-900 p-7 sm:p-9">
+  <p class="mb-3 text-xs font-black uppercase tracking-[0.3em] text-neon-pink">Identity</p>
+  <h1 class="mb-7 text-3xl font-black">Profile</h1>
+  @if (error()) { <p class="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">{{ error() }}</p> }
+  @if (success()) { <p class="mb-5 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-300">{{ success() }}</p> }
   @if (profile) {
-    <form (ngSubmit)="submit()">
-      <label class="form-field">Username
-        <input name="username" [(ngModel)]="profile.username" required>
+    <form class="space-y-5" (ngSubmit)="submit()">
+      <label class="grid gap-2 text-sm font-bold text-slate-300">Username
+        <input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-pink/50" name="username" [(ngModel)]="profile.username" required>
       </label>
-      <label class="form-field">Email
-        <input type="email" name="email" [(ngModel)]="profile.email" required>
+      <label class="grid gap-2 text-sm font-bold text-slate-300">Email
+        <input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-pink/50" type="email" name="email" [(ngModel)]="profile.email" required>
       </label>
-      <label class="form-field">Avatar URL
-        <input type="url" name="avatarUrl" [(ngModel)]="profile.avatarUrl">
+      <label class="grid gap-2 text-sm font-bold text-slate-300">Avatar URL
+        <input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-pink/50" type="url" name="avatarUrl" [(ngModel)]="profile.avatarUrl">
       </label>
-      <label class="form-field">Timezone
-        <select name="timezone" [(ngModel)]="profile.timezone">
+      <label class="grid gap-2 text-sm font-bold text-slate-300">Timezone
+        <select class="min-h-12 w-full rounded-xl border border-white/10 bg-night-800 px-4 text-white outline-none focus:border-neon-pink/50" name="timezone" [(ngModel)]="profile.timezone">
           @for (timezone of timezones; track timezone) {
             <option [value]="timezone">{{ timezone }}</option>
           }
         </select>
       </label>
-      <button class="button" type="submit">Save profile</button>
+      <button class="min-h-12 rounded-xl bg-neon-pink px-6 font-black text-night-950 shadow-[0_0_28px_rgba(255,114,207,.12)]" type="submit">Save profile</button>
     </form>
   }
 </div>

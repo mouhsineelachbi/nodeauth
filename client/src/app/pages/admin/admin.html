@@ -1,23 +1,25 @@
-<div class="page-heading">
-  <div><h1>Administration</h1><p>Manage users, authors, books, and book types.</p></div>
+<div class="mb-8">
+  <p class="mb-2 text-xs font-black uppercase tracking-[0.3em] text-neon-violet">Control center</p>
+  <h1 class="text-4xl font-black">Administration</h1>
+  <p class="mt-2 text-sm text-slate-400">Manage users, authors, books, and book types.</p>
 </div>
-@if (error()) { <p class="error">{{ error() }}</p> }
+@if (error()) { <p class="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">{{ error() }}</p> }
 
-<div class="card" style="margin-bottom:24px;">
-  <h2>Users</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Status</th><th class="actions">Actions</th></tr></thead>
+<div class="mb-6 rounded-3xl border border-white/8 bg-night-900 p-6">
+  <h2 class="mb-5 text-xl font-black">Users</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-sm">
+      <thead><tr class="border-b border-white/8 text-left text-xs uppercase tracking-wider text-slate-500"><th class="px-3 py-3">Name</th><th class="px-3 py-3">Username</th><th class="px-3 py-3">Email</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Actions</th></tr></thead>
       <tbody>
         @for (user of users(); track user.id) {
-          <tr>
-            <td>{{ user.name }}</td><td>{{ user.username || '-' }}</td><td>{{ user.email }}</td>
-            <td>{{ user.blocked ? 'Blocked' : 'Active' }}</td>
-            <td class="actions">
+          <tr class="border-b border-white/6 text-slate-300">
+            <td class="px-3 py-4">{{ user.name }}</td><td class="px-3 py-4">{{ user.username || '-' }}</td><td class="px-3 py-4">{{ user.email }}</td>
+            <td class="px-3 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-bold" [class.bg-red-400/10]="user.blocked" [class.text-red-300]="user.blocked" [class.bg-emerald-400/10]="!user.blocked" [class.text-emerald-300]="!user.blocked">{{ user.blocked ? 'Blocked' : 'Active' }}</span></td>
+            <td class="px-3 py-4 text-right">
               @if (user.isAdmin) {
-                <span>Protected</span>
+                <span class="text-xs text-slate-500">Protected</span>
               } @else {
-                <button class="button" type="button" (click)="toggleUser(user)">
+                <button class="rounded-lg border border-white/10 px-3 py-2 text-xs font-bold text-slate-300 hover:border-neon-violet/30 hover:text-neon-violet" type="button" (click)="toggleUser(user)">
                   {{ user.blocked ? 'Unblock' : 'Block' }}
                 </button>
               }
@@ -29,54 +31,54 @@
   </div>
 </div>
 
-<div class="grid" style="grid-template-columns: repeat(auto-fit,minmax(320px,1fr));">
-  <div class="card">
-    <h2>Authors</h2>
+<div class="grid gap-6 lg:grid-cols-2">
+  <div class="rounded-3xl border border-white/8 bg-night-900 p-6">
+    <h2 class="mb-5 text-xl font-black">Authors</h2>
     @for (author of authors(); track author.id) {
-      <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <input [(ngModel)]="author.name" [name]="'author'+author.id">
-        <button class="button" type="button" (click)="updateAuthor(author)">Update</button>
-        <button class="button danger" type="button" (click)="deleteAuthor(author)">Delete</button>
+      <div class="mb-3 flex gap-2">
+        <input class="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-white outline-none focus:border-neon-violet/50" [(ngModel)]="author.name" [name]="'author'+author.id">
+        <button class="rounded-lg border border-neon-violet/20 px-3 text-xs font-bold text-neon-violet" type="button" (click)="updateAuthor(author)">Update</button>
+        <button class="rounded-lg border border-red-400/20 px-3 text-xs font-bold text-red-300" type="button" (click)="deleteAuthor(author)">Delete</button>
       </div>
     }
   </div>
 
-  <div class="card">
-    <h2>Book types</h2>
-    <form (ngSubmit)="addType()" style="display:flex; gap:8px; margin-bottom:16px;">
-      <input [(ngModel)]="newType" name="newType" placeholder="New book type" required>
-      <button class="button" type="submit">Add</button>
+  <div class="rounded-3xl border border-white/8 bg-night-900 p-6">
+    <h2 class="mb-5 text-xl font-black">Book types</h2>
+    <form class="mb-4 flex gap-2" (ngSubmit)="addType()">
+      <input class="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-neon-cyan/50" [(ngModel)]="newType" name="newType" placeholder="New book type" required>
+      <button class="rounded-xl bg-neon-cyan px-4 text-xs font-black text-night-950" type="submit">Add</button>
     </form>
     @for (type of bookTypes(); track type.id) {
-      <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <input [(ngModel)]="type.name" [name]="'type'+type.id">
-        <button class="button" type="button" (click)="updateType(type)">Update</button>
-        <button class="button danger" type="button" (click)="deleteType(type)">Delete</button>
+      <div class="mb-3 flex gap-2">
+        <input class="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-sm text-white outline-none focus:border-neon-cyan/50" [(ngModel)]="type.name" [name]="'type'+type.id">
+        <button class="rounded-lg border border-neon-cyan/20 px-3 text-xs font-bold text-neon-cyan" type="button" (click)="updateType(type)">Update</button>
+        <button class="rounded-lg border border-red-400/20 px-3 text-xs font-bold text-red-300" type="button" (click)="deleteType(type)">Delete</button>
       </div>
     }
   </div>
 </div>
 
-<div class="card" style="margin-top:24px;">
-  <h2>Books</h2>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Name</th><th>Number</th><th>Type</th><th>Author</th><th class="actions">Actions</th></tr></thead>
+<div class="mt-6 rounded-3xl border border-white/8 bg-night-900 p-6">
+  <h2 class="mb-5 text-xl font-black">Books</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-sm">
+      <thead><tr class="border-b border-white/8 text-left text-xs uppercase tracking-wider text-slate-500"><th class="px-3 py-3">Name</th><th class="px-3 py-3">Number</th><th class="px-3 py-3">Type</th><th class="px-3 py-3">Author</th><th class="px-3 py-3 text-right">Actions</th></tr></thead>
       <tbody>
         @for (book of books(); track book.authorId + '-' + book.bookIndex) {
-          <tr>
-            <td><input [(ngModel)]="book.name" [name]="'bookName'+book.authorId+book.bookIndex"></td>
-            <td><input type="number" [(ngModel)]="book.number" [name]="'bookNumber'+book.authorId+book.bookIndex" min="1"></td>
-            <td>
-              <select [(ngModel)]="book.type" [name]="'bookType'+book.authorId+book.bookIndex">
+          <tr class="border-b border-white/6 text-slate-300">
+            <td class="px-3 py-3"><input class="min-h-10 w-36 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-sm text-white" [(ngModel)]="book.name" [name]="'bookName'+book.authorId+book.bookIndex"></td>
+            <td class="px-3 py-3"><input class="min-h-10 w-20 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-sm text-white" type="number" [(ngModel)]="book.number" [name]="'bookNumber'+book.authorId+book.bookIndex" min="1"></td>
+            <td class="px-3 py-3">
+              <select class="min-h-10 w-36 rounded-lg border border-white/10 bg-night-800 px-3 text-sm text-white" [(ngModel)]="book.type" [name]="'bookType'+book.authorId+book.bookIndex">
                 <option value="">Book type</option>
                 @for (type of bookTypes(); track type.id) { <option [value]="type.name">{{ type.name }}</option> }
               </select>
             </td>
-            <td>{{ book.authorName }}</td>
-            <td class="actions">
-              <button class="button" type="button" (click)="updateBook(book)">Update</button>
-              <button class="button danger" type="button" (click)="deleteBook(book)">Delete</button>
+            <td class="px-3 py-3">{{ book.authorName }}</td>
+            <td class="px-3 py-3 text-right">
+              <button class="mr-2 rounded-lg border border-neon-violet/20 px-3 py-2 text-xs font-bold text-neon-violet" type="button" (click)="updateBook(book)">Update</button>
+              <button class="rounded-lg border border-red-400/20 px-3 py-2 text-xs font-bold text-red-300" type="button" (click)="deleteBook(book)">Delete</button>
             </td>
           </tr>
         }

@@ -1,13 +1,14 @@
-<div class="card" style="max-width: 520px; margin: 32px auto;">
-  <h1>Create account</h1>
-  @if (error()) { <p class="error">{{ error() }}</p> }
-  <form (ngSubmit)="submit()">
-    <label class="form-field">Full name<input name="name" [(ngModel)]="name" required></label>
-    <label class="form-field">Username<input name="username" [(ngModel)]="username" required></label>
-    <label class="form-field">Email<input type="email" name="email" [(ngModel)]="email" required></label>
-    <label class="form-field">Password<input type="password" name="password" [(ngModel)]="password" minlength="8" required></label>
-    <label class="form-field">Confirm password<input type="password" name="confirmPassword" [(ngModel)]="confirmPassword" minlength="8" required></label>
-    <button class="button" type="submit">Create account</button>
+<div class="mx-auto max-w-md rounded-3xl border border-white/8 bg-night-900 p-7 shadow-[0_30px_100px_rgba(0,0,0,.35)] sm:p-9">
+  <p class="mb-3 text-xs font-black uppercase tracking-[0.3em] text-neon-violet">Join the archive</p>
+  <h1 class="mb-7 text-3xl font-black">Create account</h1>
+  @if (error()) { <p class="mb-5 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-300">{{ error() }}</p> }
+  <form class="space-y-4" (ngSubmit)="submit()">
+    <label class="grid gap-2 text-sm font-bold text-slate-300">Full name<input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-violet/50" name="name" [(ngModel)]="name" required></label>
+    <label class="grid gap-2 text-sm font-bold text-slate-300">Username<input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-violet/50" name="username" [(ngModel)]="username" required></label>
+    <label class="grid gap-2 text-sm font-bold text-slate-300">Email<input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-violet/50" type="email" name="email" [(ngModel)]="email" required></label>
+    <label class="grid gap-2 text-sm font-bold text-slate-300">Password<input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-violet/50" type="password" name="password" [(ngModel)]="password" minlength="8" required></label>
+    <label class="grid gap-2 text-sm font-bold text-slate-300">Confirm password<input class="min-h-12 w-full rounded-xl border border-white/10 bg-white/[0.035] px-4 text-white outline-none focus:border-neon-violet/50" type="password" name="confirmPassword" [(ngModel)]="confirmPassword" minlength="8" required></label>
+    <button class="min-h-12 w-full rounded-xl bg-neon-violet font-black text-night-950 shadow-[0_0_28px_rgba(157,124,255,.12)] transition hover:bg-white" type="submit">Create account</button>
   </form>
-  <p>Already have an account? <a routerLink="/login">Sign in</a></p>
+  <p class="mt-6 text-center text-sm text-slate-400">Already have an account? <a class="font-bold text-neon-violet" routerLink="/login">Sign in</a></p>
 </div>
