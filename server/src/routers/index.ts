@@ -1,7 +1,7 @@
 import express, { Request, Response } from "express";
 import path from "node:path";
 import bcrypt from "bcryptjs";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import Users from "../models/users";
 import Authors from "../models/authors";
 import BookTypes from "../models/bookTypes";

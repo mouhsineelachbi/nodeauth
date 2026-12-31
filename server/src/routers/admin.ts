@@ -1,6 +1,6 @@
 import express, { Request, Response } from "express";
 import path from "node:path";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import Authors from "../models/authors";
 import BookTypes from "../models/bookTypes";
 import Users from "../models/users";
