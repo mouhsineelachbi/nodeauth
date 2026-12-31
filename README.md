@@ -172,20 +172,27 @@ Open `http://localhost:4200`.
 | `ADMIN_EMAIL` | No | None | Email address granted administrator access |
 | `COOKIE_SECURE` | No | `false` | Set to `true` when serving cookies over HTTPS |
 | `NODE_ENV` | No | development | Set to `production` for production behavior |
-| `SEED_AUTHOR_COUNT` | No | `12` | Maximum number of demo authors created by the seed script |
+| `SEED_BASE_URL` | No | `http://127.0.0.1:3000` | Running server base URL used by the REST seed script |
+| `SEED_USERS` | No | `25` | Number of demo users to create |
+| `SEED_AUTHORS_PER_USER` | No | `4` | Number of demo authors to create for each user |
+| `SEED_BOOKS_PER_AUTHOR` | No | `3` | Number of demo books to create for each author |
+| `SEED_PASSWORD` | No | `password123` | Password used for generated demo accounts |
 
 ## Seed Demo Data
 
-The seed script creates a demo user and example authors.
+The seed script creates demo users, authors, books, and book types.
 
 ```bash
 npm run seed --prefix server
 ```
 
-Demo account:
+Custom volume:
 
-- Email: `demo@nodeauth.local`
-- Password: `Demo1234`
+```bash
+SEED_USERS=50 SEED_AUTHORS_PER_USER=6 SEED_BOOKS_PER_AUTHOR=5 npm run seed --prefix server
+```
+
+Generated demo accounts use usernames such as `reader001` and passwords set to `password123`.
 
 The script does not remove existing records.
 
