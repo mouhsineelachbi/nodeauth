@@ -18,8 +18,8 @@ RUN npm ci --prefix server
 COPY server/ ./server/
 COPY --from=client-build /app/dist/client/browser ./client/dist/client/browser/
 
+RUN npm run build --prefix server
+
 EXPOSE 3000
 
-RUN npm run build:server --prefix server
-
-CMD ["node", "server/dist/server.js"]
+CMD ["node", "server/dist/main.js"]

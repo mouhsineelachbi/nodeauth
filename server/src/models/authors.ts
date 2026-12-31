@@ -1,6 +1,6 @@
-import { dataSource } from "../orm/data-source";
 import { ILike } from "typeorm";
 import { ObjectId } from "mongodb";
+import { dataSource } from "../database/data-source";
 
 export interface Book {
   name: string;
@@ -17,13 +17,11 @@ export default class Authors {
   books: Book[];
 
   constructor(data: any = {}) {
-    this.id = data.id;
-    this.name = data.name || "";
+    this.id = data.id || data._id;
+    this.name = String(data.name || "").trim();
     this.ownerId = data.ownerId;
     this.books = Array.isArray(data.books)
-      ? data.books
-        .filter((book) => book && String(book.name || "").trim())
-        .map((book) => ({
+      ? data.books.filter((book) => book && String(book.name || "").trim()).map((book) => ({
           name: String(book.name).trim(),
           number: String(book.number || "").trim(),
           type: String(book.type || "").trim(),
@@ -33,73 +31,53 @@ export default class Authors {
       : [];
   }
 
-  static async find(searchOptions: any = {}) {
+  static async find(search: any = {}) {
     if (dataSource.options.type === "mongodb") {
       const repository: any = dataSource.getMongoRepository("Author");
-      const mongoQuery: any = {};
-      if (searchOptions.name instanceof RegExp) {
-        mongoQuery.name = searchOptions.name;
+      const where: any = {};
+      if (search.name instanceof RegExp) where.name = search.name;
+      if (search.ownerId) {
+        const ownerId = String(search.ownerId);
+        where.ownerId = ObjectId.isValid(ownerId) ? { $in: [new ObjectId(ownerId), ownerId] } : ownerId;
       }
-      if (searchOptions.ownerId) {
-        const ownerId = String(searchOptions.ownerId);
-        if (ObjectId.isValid(ownerId)) {
-          mongoQuery.ownerId = {
-            $in: [new ObjectId(ownerId), ownerId],
-          };
-        } else {
-          mongoQuery.ownerId = ownerId;
-        }
-      }
-      const authors = await repository.find(mongoQuery);
+      const authors = await repository.find(where);
       return authors.map((author: any) => new Authors(author));
     }
-
     const repository: any = dataSource.getRepository("Author");
     const options: any = {};
-    if (searchOptions.name instanceof RegExp) {
-      const name = searchOptions.name.source
-        .replace(/^\\./, "")
-        .replace(/\\([.*+?^${}()|[\]\\])/g, "$1");
+    if (search.name instanceof RegExp) {
+      const name = search.name.source.replace(/^\^|\$$/g, "").replace(/\\([.*+?^${}()|[\]\\])/g, "$1");
       options.where = { name: ILike(`%${name}%`) };
     }
-    if (searchOptions.ownerId) {
-      options.where = { ...options.where, ownerId: searchOptions.ownerId };
-    }
-    const authors = await repository.find(options);
-    return authors.map((author: any) => new Authors(author));
+    if (search.ownerId) options.where = { ...options.where, ownerId: search.ownerId };
+    return (await repository.find(options)).map((author: any) => new Authors(author));
   }
 
-  static async findOne(searchOptions: any = {}) {
+  static async findOne(search: any = {}) {
     if (dataSource.options.type === "mongodb") {
-      const repository = dataSource.getMongoRepository("Author");
-      const mongoWhere: any = { ...searchOptions };
-      if (searchOptions.id && ObjectId.isValid(String(searchOptions.id))) {
-        mongoWhere._id = new ObjectId(String(searchOptions.id));
-        delete mongoWhere.id;
+      const repository: any = dataSource.getMongoRepository("Author");
+      const where: any = { ...search };
+      if (search.id && ObjectId.isValid(String(search.id))) {
+        where._id = new ObjectId(String(search.id));
+        delete where.id;
       }
-      if (searchOptions.ownerId) {
-        const ownerId = String(searchOptions.ownerId);
-        if (ObjectId.isValid(ownerId)) {
-          mongoWhere.ownerId = {
-            $in: [new ObjectId(ownerId), ownerId],
-          };
-        } else {
-          mongoWhere.ownerId = ownerId;
-        }
+      if (search.ownerId) {
+        const ownerId = String(search.ownerId);
+        where.ownerId = ObjectId.isValid(ownerId) ? { $in: [new ObjectId(ownerId), ownerId] } : ownerId;
       }
-      return repository.findOne({ where: mongoWhere });
+      const author = await repository.findOne({ where });
+      return author ? new Authors(author) : null;
     }
-    const repository = dataSource.getRepository("Author");
-    const sqlSearch = { ...searchOptions };
-    if (sqlSearch.name instanceof RegExp) {
-      sqlSearch.name = sqlSearch.name.source.replace(/^\^|\$$/g, "");
-    }
-    return repository.findOne({ where: sqlSearch });
+    const repository: any = dataSource.getRepository("Author");
+    const where = { ...search };
+    if (where.name instanceof RegExp) where.name = where.name.source.replace(/^\^|\$$/g, "");
+    const author = await repository.findOne({ where });
+    return author ? new Authors(author) : null;
   }
 
   async save() {
     if (dataSource.options.type === "mongodb") {
-      const repository = dataSource.getMongoRepository("Author");
+      const repository: any = dataSource.getMongoRepository("Author");
       const ownerId = String(this.ownerId || "");
       const saved = await repository.save({
         id: this.id,
@@ -110,38 +88,16 @@ export default class Authors {
       this.id = saved.id;
       return this;
     }
-
-
-    const repository = dataSource.getRepository("Author");
-    const saved = await repository.save({
-      id: this.id || undefined,
-      name: this.name,
-      ownerId: this.ownerId,
-      books: this.books,
-    });
+    const repository: any = dataSource.getRepository("Author");
+    const saved = await repository.save({ id: this.id || undefined, name: this.name, ownerId: this.ownerId, books: this.books });
     this.id = saved.id;
     return this;
   }
 
   async remove() {
-    if (dataSource.options.type === "mongodb") {
-      const repository: any = dataSource.getMongoRepository("Author");
-      await repository.delete(this.id);
-      return;
-    }
-    const repository: any = dataSource.getRepository("Author");
+    const repository: any = dataSource.options.type === "mongodb"
+      ? dataSource.getMongoRepository("Author")
+      : dataSource.getRepository("Author");
     await repository.delete(this.id);
   }
-
-  validateSync() {
-    const errors: any = {};
-    const validationErrors: any = errors as any;
-    if (!this.name) validationErrors.name = new Error("Name is required");
-    const invalidBook = this.books.find((book) =>
-      !book.name || !/^\d+$/.test(book.number) || Number(book.number) < 1
-    );
-    if (invalidBook) errors.books = new Error("Every book must have a name and number");
-    return Object.keys(errors).length ? { errors } : undefined;
-  }
 }
-
