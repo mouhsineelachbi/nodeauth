@@ -1,47 +1,33 @@
 {
   "name": "nodeauth",
   "version": "1.0.0",
-  "description": "",
-  "main": "dist/server.js",
+  "private": true,
   "scripts": {
-    "build:server": "tsc -p tsconfig.json",
-    "start": "node dist/server.js",
-    "devStart": "tsx watch src/server.ts",
-    "seed": "tsx src/seed.ts",
-    "test": "tsx --test src/test/*.ts"
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "start:dev": "tsx watch src/main.ts",
+    "test": "tsx --test test/*.test.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
+    "@nestjs/common": "^11.1.12",
+    "@nestjs/core": "^11.1.12",
+    "@nestjs/platform-express": "^11.1.12",
     "bcryptjs": "^3.0.3",
-    "body-parser": "^1.20.9",
     "connect-mongo": "^6.0.0",
-    "express": "^4.22.3",
-    "express-rate-limit": "^8.2.1",
     "express-session": "^1.19.0",
-    "lodash": "^4.17.23",
-    "mongodb": "^7.10.1",
+    "mongodb": "^7.0.0",
     "mssql": "^12.8.9",
-    "oracledb": "^6.10.0",
+    "oracledb": "^26.2.0",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "typeorm": "0.3.31"
+    "rxjs": "^7.8.2",
+    "typeorm": "1.1.4"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^2.4.6",
-    "@types/body-parser": "^2.2.0",
-    "@types/express": "^5.0.6",
-    "@types/express-session": "^1.19.0",
-    "@types/lodash": "^4.17.28",
-    "@types/node": "^26.6.12",
-    "dotenv": "^8.1.0",
-    "nodemon": "^3.1.15",
+    "@types/express-session": "^1.18.2",
+    "@types/node": "^24.10.1",
+    "dotenv": "^18.0.10",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
-  },
-  "overrides": {
-    "glob": "15.0.20",
-    "minimatch": "11.0.31"
+    "typescript": "^5.9.3"
   }
 }
