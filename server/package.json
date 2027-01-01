@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@nestjs/common": "^11.1.12",
-    "@nestjs/core": "^11.1.12",
+    "@nestjs/core": "^12.7.6",
     "@nestjs/platform-express": "^11.1.12",
     "bcryptjs": "^3.0.3",
     "body-parser": "^2.4.0",
