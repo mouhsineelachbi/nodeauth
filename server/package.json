@@ -10,7 +10,7 @@
     "test": "tsx --test test/controllers/*.test.ts"
   },
   "dependencies": {
-    "@nestjs/common": "^11.1.12",
+    "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^11.1.12",
     "@nestjs/platform-express": "^11.1.12",
     "bcryptjs": "^3.0.3",
